@@ -1018,7 +1018,7 @@
   async function call(body, c){
     c = c || cfg();
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
-    const t = ctl ? setTimeout(() => ctl.abort(), 25000) : 0;
+    const t = ctl ? setTimeout(() => ctl.abort(), 60000) : 0;   // السيرفر بياخد 3-8 ثواني عادي
     try {
       const r = await fetch(c.url, { method:"POST", body:JSON.stringify(body), signal:ctl ? ctl.signal : undefined });
       const tx = await r.text(); let j;
@@ -1026,8 +1026,9 @@
       if (!j || j.ok === false) throw new Error((j && j.err) || "رد فاضي");
       return j;
     } catch(e){
-      if (e.name === "AbortError") throw new Error("السيرفر مابيردش — اتأكد من النت");
-      if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw new Error("مفيش اتصال بالسيرفر — اتأكد من النت");
+      const net = m => { const x = new Error(m); x.net = true; return x; };
+      if (e.name === "AbortError") throw net("السيرفر مابيردش — اتأكد من النت");
+      if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw net("مفيش اتصال بالسيرفر — اتأكد من النت");
       throw e;
     } finally { clearTimeout(t); }
   }
@@ -1117,6 +1118,7 @@
     try {
       const r = await call({ action:"me", token:c.token }, c);
       const c2 = cfg(); c2.user = r.user; put(c2); GS.online = true;
+      document.dispatchEvent(new CustomEvent("gs-online"));
     } catch(e){
       GS.online = false;
       if (/انتهت الجلسة|موقوف/.test(e.message)){ const c2 = cfg(); delete c2.token; delete c2.user; delete c2.exp; put(c2);
