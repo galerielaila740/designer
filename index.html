@@ -219,7 +219,13 @@
   .kh .ksum{font-size:10.5px;color:var(--mute);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .kh .kbtn{width:26px;height:26px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);border:1px solid var(--steel)}
   .kh .kbtn.hot{color:var(--brass);border-color:var(--brass)}
-  .kh .kbtn.pinOn{color:var(--onAcc,#14171B);background:var(--brass);border-color:var(--brass)}
+  .kh .kdiff{font-size:10.5px;padding:3px 8px;border-radius:12px;border:1px solid var(--brass);color:var(--brass);background:transparent;white-space:nowrap;cursor:pointer}
+  .kh .kdiff:hover{background:var(--brass);color:var(--onAcc,#14171B)}
+  #unitDiff{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:var(--mute);margin:-4px 2px 8px}
+  #unitDiff button{font-size:11px;padding:2px 8px;border-radius:12px;border:1px solid var(--brass);color:var(--brass);background:transparent;cursor:pointer}
+  #unitDiff button.r{border-color:var(--steel);color:var(--mute)}
+  @keyframes flashF{0%{box-shadow:0 0 0 3px var(--brass)}100%{box-shadow:0 0 0 0 transparent}}
+  .flashF{animation:flashF 1.1s ease-out}
   .kh .kchev{background:var(--brass);color:var(--onAcc,#14171B);border:none;font-weight:700}
   .kc.closed .kb{display:none}
   .kb{padding:2px 12px 12px;border-top:1px solid rgba(61,65,72,.6)}
@@ -299,6 +305,35 @@
   .ebt{padding:0 3px;border:none;background:none;color:#5B6370;font-size:14px;line-height:1}
   .ebt.on{color:var(--brass)}
   #setBox{background:var(--panel);border:1px solid var(--brass);border-radius:12px;padding:14px 16px;width:min(1180px,96vw);height:min(860px,92vh);display:flex;flex-direction:column;gap:10px}
+  /* 🏭 للعرض بس (داخل من غير صلاحية «تعديل المكتبة والأسعار») */
+  /* تصاميم الضلف مستثناة: أي حد يعمل تصميم لمشروعه، والإضافة للمكتبة بس اللي محتاجة صلاحية */
+  #setBox.fsetRO #setBody section:not([data-sp="dsg"]) :is(input,select,textarea,button:not(#goPmat)){pointer-events:none;opacity:.55}
+  #fsetBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 14px 0;padding:7px 12px;border:1px solid var(--brass);border-radius:9px;background:var(--panel);font-size:12.5px}
+  #fsetBar span{flex:1;min-width:200px}
+  /* 🏠 شاشة البداية */
+  #startScr{position:fixed;inset:0;z-index:9000;background:rgba(10,12,15,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+  #startScr .stBox{background:var(--panel);border:1px solid var(--brass);border-radius:14px;padding:18px 20px;width:min(760px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  #startScr .stHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  #startScr .stT{font-size:20px;font-weight:700;color:var(--brass)}
+  #startScr .stS{font-size:13px;color:var(--mute);margin-top:2px}
+  #startScr .stGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #startScr .stC{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--steel);border-radius:12px;background:var(--sunk,rgba(255,255,255,.03));text-align:right;cursor:pointer;min-height:96px}
+  #startScr .stC:hover,#startScr .stC:focus-visible{border-color:var(--brass);outline:none;box-shadow:0 0 0 1px var(--brass)}
+  #startScr .stC .stI{font-size:26px;line-height:1}
+  #startScr .stC b{font-size:15px}
+  #startScr .stC small{font-size:11.5px;color:var(--mute);font-weight:400}
+  #startScr .stU{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--brass);border-radius:10px;background:transparent;color:var(--brass);font-weight:700;cursor:pointer;text-align:right}
+  #startScr .stU small{color:var(--mute);font-weight:400}
+  #startScr .stH{font-size:12px;color:var(--mute);margin-bottom:-6px}
+  #startScr .stR{display:flex;flex-direction:column;gap:4px}
+  #startScr .stR button{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--steel);border-radius:8px;background:transparent;cursor:pointer;text-align:right}
+  #startScr .stR button:hover{border-color:var(--brass)}
+  #startScr .stR small{color:var(--mute);white-space:nowrap}
+  #startScr .stF{font-size:11.5px;color:var(--mute);border-top:1px solid var(--steel);padding-top:8px}
+  #startScr .stF ul{margin:4px 0 0;padding-inline-start:18px}
+  @media (max-width:560px){ #startScr .stGrid{grid-template-columns:1fr} }
+  .emptyDraw{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .emptyDraw button{font-size:17px;padding:14px 26px;border-radius:12px}
   #setBody{flex:1;overflow:auto;padding:4px 2px}
   .stabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;justify-content:center}
   .stabs button{padding:6px 12px;font-size:12px;border-radius:16px}
@@ -379,7 +414,7 @@
     <button id="btnProjects" style="display:none">💾 المشاريع</button>
     <button id="btnWorkOrder" title="أمر التشغيل: البنود والأكواد والألواح وميعاد التسليم — ومربوط بشيت بيوت">🧾 أمر التشغيل</button>
     <button id="btnUser" title="الدخول لسيرفر الشركة (الاسم والكود)" style="display:none">👤 دخول</button>
-    <button id="btnSettings" title="الإعدادات: الخامات والأسعار والخلوصات والتخريم وتصاميم الضلف">⚙</button>
+    <button id="btnSettings" title="إعدادات المصنع: مكتبة الخامات والإكسسوارات والأسعار والخلوصات والمجاري والتخريم وتصاميم الضلف والهوية — بتمشي على كل المشاريع">🏭 المصنع</button>
     <button class="primary" id="btnCsv" style="display:none">تصدير CSV</button>
     <button id="btnCheck" title="يراجع التصميم قبل التصنيع">✅ فحص</button>
     <span id="priceBadge" title="السعر التقديري (ألواح + شريط + زجاج + إكسسوارات) — بيتحدّث مع كل تعديل" style="align-self:center;font-size:13px;font-weight:700;color:var(--brass);padding:4px 8px;border:1px solid var(--steel);border-radius:6px;white-space:nowrap">…</span>
@@ -417,7 +452,7 @@
 <div id="setModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:110;align-items:center;justify-content:center">
   <div id="setBox">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <h2 style="margin:0">⚙ الإعدادات</h2>
+      <h2 style="margin:0" title="بتمشي على كل المشاريع">🏭 إعدادات المصنع</h2>
       <div class="stabs" id="setTabs">
         <button data-st="mats" class="on">الألواح والخامات</button>
         <button data-st="acc">الإكسسوارات</button>
@@ -434,19 +469,13 @@
     <div id="setBody">
       <!-- ===== الألواح والخامات ===== -->
       <section data-sp="mats">
-        <div class="ssub" style="color:var(--brass)">ألوان المشروع (زي أمر التشغيل: الخامة ← الكارتيلة ← الكود)</div>
-        <div id="pcolList"></div>
-        <div class="ssub" style="margin-top:12px">اتجاه العرق الافتراضي <span class="hint">— للخامات المعرّقة بس · الجناب والقواطيع رأسي والرفوف والوزرة أفقي دايمًا، وتقدر تغيّر أي قطعة من الحصر</span></div>
-        <div class="grid g2" id="grainDefBox"></div>
-        <div class="ssub" style="margin-top:14px">الخامات — السمك والكارتيلات والمورد والأسعار <span class="hint">— MDF · كونتر كبس جديد · كونتر جودوود (والدهانات)</span></div>
-        <div id="libInline"></div>
-        <div class="ssub" style="margin-top:14px">الظهر وقاع الأدراج وصناديق الأدراج <span class="hint">— MDF، كل واحد بسمكه (اختارهم من «أجزاء الشغلانة» أو كارت الخامة في الوحدة)</span></div>
+        <p class="note" style="margin-top:0">🎨 ألوان المشروع وتوزيع الخامات بقوا في <b>📋 إعدادات المشروع ← كارت «ألوان المشروع وتوزيع الخامات»</b> — هنا مكتبة الخامات بتاعة المصنع بس.
+          <button class="add" id="goPmat" style="margin-inline-start:6px">افتحه ←</button></p>
+        <details style="margin-top:14px"><summary class="ssub" style="cursor:pointer">📚 مكتبة الخامات والكارتيلات — السمك والمورد والأسعار <span class="hint">— MDF · كونتر كبس جديد · كونتر جودوود (والدهانات)</span></summary>
+        <div id="libInline"></div></details>
+        <details style="margin-top:10px"><summary class="ssub" style="cursor:pointer">🧱 خامات مساعدة — الظهر وقاع الأدراج وصناديق الأدراج <span class="hint">— MDF، كل واحد بسمكه</span></summary>
         <div class="mhead"><span>الاسم</span><span>السمك مم</span><span>سعر اللوح</span><span>طول اللوح سم</span><span>عرض اللوح سم</span><span>اللون</span><span></span><span></span></div>
-        <div id="matList"></div>
-        <div class="ssub" style="margin-top:14px">أجزاء الشغلانة — كل جزء على أنهي لون <span class="hint">— «زي …» = بيورث من الجزء اللي قبله</span></div>
-        <div id="assignPresets" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
-        <div class="grid g3" id="assignGrid"></div>
-        <div id="paintSideBox"></div>
+        <div id="matList"></div></details>
         <div class="ssub" style="margin-top:14px">السُمك الافتراضي</div>
         <div class="grid g3">
           <label class="f">سمك لوح الجسم (مم) — من خامة الجسم<input type="number" id="thk" value="18" readonly title="بيتغير من سمك الخامة في جدول الخامات"></label>
@@ -710,7 +739,7 @@
     <!-- شريط الاختيار: الإعدادات العامة أو وحدة معيّنة (تقدر تختار الوحدة من الرسمة كمان) -->
     <div class="roomBar" id="roomBar"></div>
     <div class="ctxBar">
-      <button id="ctxGen" class="ctxChip">⚙ الإعدادات العامة</button>
+      <button id="ctxGen" class="ctxChip" title="الإعدادات اللي كل وحدات المشروع ده بتمشي عليها">📋 إعدادات المشروع</button>
       <div class="unitbar" id="unitBar" style="margin:0"></div>
       <span id="unitCount" class="pill" style="display:none"></span>
       <button id="btnGal" title="كل الوحدات اللي تقدر تضيفها — بالصور وبحث (اختصار: Insert)">＋ إضافة</button>
@@ -724,7 +753,8 @@
       <select class="kitOnly" id="selKitWall" style="display:none;width:auto"><option value="">+ علوي…</option>${""}</select>
       <select class="kitOnly" id="selKitTall" style="display:none;width:auto"><option value="">+ عمود…</option></select>
       <select class="kitOnly" id="selKitFill" style="display:none;width:auto"><option value="">+ تقفيل…</option><option value="base">تقفيل أرضي</option><option value="wall">تقفيل علوي</option><option value="tall">تقفيل طويل</option></select>
-      <button class="add" id="btnWardWiz">🧙 معالج الدولاب (حيطة أو ضلعين — ضلف أد بعض)</button>
+      <button class="add" id="btnWardWiz">🧙 معالج الدولاب (حيطة، ضلعين أو U — ضلف أد بعض)</button>
+      <button class="add" id="btnEqDoors" title="لمشروع موجود: كل حيطة ضلفها أد بعض (بيظبط أذرع الأركان وعروض الوحدات بس)">⚖ ظبّط الضلف أد بعض</button>
       <button class="add" id="btnKitWiz">🧙 معالج المطبخ (مطبخ كامل في دقيقة)</button>
       <button class="add kitOnly" id="btnKitIsland" style="display:none">🏝 جزيرة مطبخ</button>
       <button class="add" id="btnTV">📺 وحدة تلفزيون</button>
@@ -815,7 +845,20 @@
             <label class="f">الارتفاع (سم)<input type="number" id="height" value="230"></label>
             <label class="f">العمق (سم)<input type="number" id="depth" value="60"></label>
           </div>
-          <p class="note">كل الوحدات بتمشي على المقاسات دي، إلا الوحدة اللي متثبّت لها مقاس من كارت "الشكل والأبعاد".</p>
+          <p class="note">كل الوحدات بتمشي على المقاسات دي، إلا الوحدة اللي اتغيّر مقاسها من كارت "الشكل والأبعاد" (بيظهر عليها «مختلفة عن المشروع»).</p>
+        </div>
+      </div>
+      <div class="kc" data-card="pmat" data-scope="gen" data-icon="🎨" data-title="ألوان المشروع وتوزيع الخامات">
+        <div class="kb">
+          <div class="ssub" style="color:var(--brass)">ألوان المشروع (زي أمر التشغيل: الخامة ← الكارتيلة ← الكود)</div>
+          <div id="pcolList"></div>
+          <div class="ssub" style="margin-top:14px;color:var(--brass)">🧩 توزيع الخامات <span class="hint">— كل توزيع = كل جزء على أنهي لون. الأول ⭐ هو الافتراضي لأي وحدة جديدة</span></div>
+          <div id="distBox"></div>
+          <div class="ssub" style="margin-top:14px">📋 الوحدات ← التوزيع <span class="hint">— الأوضة الحالية</span></div>
+          <div id="distUnits"></div>
+          <div id="paintSideBox"></div>
+          <div class="ssub" style="margin-top:12px">اتجاه العرق الافتراضي <span class="hint">— للخامات المعرّقة بس · الجناب والقواطيع رأسي والرفوف والوزرة أفقي دايمًا، وتقدر تغيّر أي قطعة من الحصر</span></div>
+          <div class="grid g2" id="grainDefBox"></div>
         </div>
       </div>
       <div class="kc" data-card="carcass" data-scope="gen" data-icon="▦" data-title="التجميع (للمشروع ده)">
@@ -824,7 +867,7 @@
             <label class="f">تجميع الهيكل<select id="wsJoin"><option value="cam">كامة ومسمار</option><option value="screw">مسامير ملولبة</option><option value="nail">مسمار عادي</option></select></label>
             <div class="f">الأرفف الثابتة<div class="ro">زاوية تجميع فراشة</div></div>
           </div>
-          <p class="note">الخامات والأسعار والخلوصات والتقطيع والتخريم كلها في ⚙ الإعدادات فوق.</p>
+          <p class="note">مكتبة الخامات والأسعار والخلوصات والتقطيع والتخريم = إعدادات المصنع (🏭 فوق).</p>
         </div>
       </div>
     </div>
