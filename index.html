@@ -331,6 +331,18 @@
   #startScr .stR small{color:var(--mute);white-space:nowrap}
   #startScr .stF{font-size:11.5px;color:var(--mute);border-top:1px solid var(--steel);padding-top:8px}
   #startScr .stF ul{margin:4px 0 0;padding-inline-start:18px}
+  #expScr{position:fixed;inset:0;z-index:8500;background:rgba(10,12,15,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+  #expScr .exBox{background:var(--panel);border:1px solid var(--brass);border-radius:14px;padding:16px 18px;width:min(820px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  #expScr .exHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #expScr .exT{font-size:18px;font-weight:700;color:var(--brass)}
+  #expScr .exGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  #expScr .exG{border:1px solid var(--steel);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+  #expScr .exG h3{margin:0 0 2px;font-size:14px;color:var(--brass)}
+  #expScr .exI{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:right;padding:7px 10px;border:1px solid transparent;border-radius:8px;background:var(--sunk,rgba(255,255,255,.03));color:var(--ink);cursor:pointer;font:inherit}
+  #expScr .exI:hover,#expScr .exI:focus-visible{border-color:var(--brass);outline:none}
+  #expScr .exI b{font-size:13px}#expScr .exI small{font-size:11px;color:var(--mute)}
+  #expScr .exI.exPk{border-color:var(--brass);background:rgba(232,196,104,.10)}
+  #expScr .exF{font-size:11.5px;color:var(--mute)}
   @media (max-width:560px){ #startScr .stGrid{grid-template-columns:1fr} }
   .emptyDraw{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
   .emptyDraw button{font-size:17px;padding:14px 26px;border-radius:12px}
@@ -410,6 +422,7 @@
     <button class="gold" id="btnBuild" title="سكتش أب أو ملف للماكس">بناء الموديل 3D (سكتش أب / ماكس)</button>
     <button id="btnUndo" title="رجوع خطوة (Ctrl+Z)" disabled>↶</button>
     <button id="btnRedo" title="إعادة (Ctrl+Y)" disabled>↷</button>
+    <button id="btnExport" title="كل التصدير في مكان واحد: العميل · الورشة · المكنة · أوتوكاد · الإدارة">📤 تصدير</button>
     <button id="btnFile" title="ملف: جديد · فتح · حفظ · استيراد · تصدير" aria-haspopup="menu">📁 ملف ▾</button>
     <button id="btnProjects" style="display:none">💾 المشاريع</button>
     <button id="btnWorkOrder" title="أمر التشغيل: البنود والأكواد والألواح وميعاد التسليم — ومربوط بشيت بيوت">🧾 أمر التشغيل</button>
@@ -1018,12 +1031,13 @@
     <div id="tabCut" style="display:none">
       <div class="v3bar" style="gap:8px">
         <label class="chk" style="display:none" title="الحصر والتكلفة لكل الأوض مع بعض"><input type="checkbox" id="cutAllRooms"> المشروع كله (كل الأوض)</label>
-        <button class="gold" id="btnReport">🖨 تقرير الورشة (PDF)</button>
-        <button class="gold" id="btnSheetsC">📐 لوح العميل المعمارية</button>
-        <button class="gold" id="btnSheetsW">📐 لوح الورشة المعمارية</button>
-        <button id="btnLabels">🏷 ملصقات القطع</button>
-        <button id="btnXls">📊 Excel</button>
-        <button id="btnCnc">⚙ DXF للمكنة</button>
+        <button class="gold" id="btnReport" style="display:none">🖨 تقرير الورشة (PDF)</button>
+        <button class="gold" id="btnSheetsC" style="display:none">📐 لوح العميل المعمارية</button>
+        <button class="gold" id="btnSheetsW" style="display:none">📐 لوح الورشة المعمارية</button>
+        <button id="btnLabels" style="display:none">🏷 ملصقات القطع</button>
+        <button id="btnXls" style="display:none">📊 Excel</button>
+        <button id="btnCnc" style="display:none">⚙ DXF للمكنة</button>
+        <button class="gold" id="cutExp" title="كل التصدير: تقرير الورشة · اللوح · الملصقات · Excel · DXF المكنة">📤 تصدير…</button>
         <span class="note" style="margin:0">الشريط: دوس على ▮ عشان تشيله أو تزوّده من حرف القطعة.</span>
       </div>
       <div class="card"><h2>الألواح لكل خامة</h2><div id="cutMats"></div></div>
