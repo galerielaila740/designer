@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصمم الدواليب — Galerie Laila</title>
+<title>Galerie Designer — Engineering Beta 01</title>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<script>function betaStorage(store){const prefix="galerie_engineering_beta01:";return {getItem:k=>store.getItem(prefix+k),setItem:(k,v)=>store.setItem(prefix+k,v),removeItem:k=>store.removeItem(prefix+k)}};</script>
 <style>
   :root{
     --page:#14171B; --panel:#1C2128; --sunk:#0F1114;
@@ -412,8 +414,8 @@
   html[data-gtheme] #svgHost,html[data-gtheme] #secAA,html[data-gtheme] #secBB{background:#1C2128;border-radius:8px;padding:6px}
 </style>
 </head>
-<body>
-<script>try{var gt=localStorage.getItem("gw_theme");if(gt&&gt!=="dark")document.documentElement.setAttribute("data-gtheme",gt)}catch(e){}</script>
+<body><div style="background:#402d18;color:#ffe0a4;padding:5px;text-align:center;font-weight:bold">Engineering Beta 01 — نسخة اختبار محلية مستقلة، غير معتمدة للتصنيع</div>
+<script>try{var gt=betaStorage(localStorage).getItem("gw_theme");if(gt&&gt!=="dark")document.documentElement.setAttribute("data-gtheme",gt)}catch(e){}</script>
 
 <header>
   <div class="brand"><span class="brandLogo" aria-hidden="true"></span><div>
@@ -1079,10 +1081,10 @@
   const PT = { projects_edit:"تعديل المشاريع", projects_delete:"مسح مشروع", blocks_add:"إضافة بلوكات",
                library_edit:"تعديل المكتبة والأسعار", wo_issue:"إصدار أمر تشغيل", view_only:"مشاهدة فقط" };
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-  const cfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){} if (!c.url) c.url = DEF_URL; return c; };
-  const put = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(e){} };
+  const cfg = () => { let c = {}; try { c = JSON.parse(betaStorage(localStorage).getItem(KEY) || "{}"); } catch(e){} if (!c.url) c.url = DEF_URL; return c; };
+  const put = c => { try { betaStorage(localStorage).setItem(KEY, JSON.stringify(c)); } catch(e){} };
   // صفحة اللينك (artifact) ممنوعة تكلم مواقع برّه — الدخول في سكتش أب بس دلوقتي
-  const can = () => { try { return !(typeof sketchup === "undefined" && window.top !== window); } catch(e){ return false; } };
+  const can = () => false;
   async function call(body, c){
     c = c || cfg();
     const ctl = typeof AbortController === "function" ? new AbortController() : null;
