@@ -51,3 +51,22 @@ Add executable tests to a dedicated tests/ directory. Keep test-only helpers sep
 | MAT-06 | Narrow board where an in-plane dimension is smaller than thickness; verify explicit board frame, cutting dimensions, grain and drilling. |
 | MAT-07 | Per-unit and part-level material overrides, drawer hardware-specific thickness, layered assemblies, notches, back grooves; no incorrect global thickness or double deduction. |
 | MAT-08 | Save/reopen mixed material project and change catalog metadata; no silent changes to previously approved job without explicit revision. |
+
+## Phase 1 run at 3f6b784
+
+From the checkout, run `python tests/phase1.py`. Set `CHROMIUM` to the browser executable if needed. Inputs, fixture IDs, expected values and assertions are in `tests/phase1.js`. The two earlier MAT numbering schemes overlap, so each executable case also has a descriptive name. Distances are centimetres in the model and millimetres in the material records. Geometry comparisons allow 0.1 mm for these fixtures.
+
+Chromium 156.0.8078.79, Playwright 1.62.0, Node 24.22.3. Result: **101 browser cases passed, 0 failed, 0 uncaught page errors**. Of these, 19 are focused assertions or integration cases and 82 are family smoke cases. Five JS syntax checks passed (p1–p4 and the test script). Three additional Node pure-function assertions passed for the 400/600 column split, 294 mm automatic drawer front and section plane outside a box.
+
+| Fixture and route | Measured result |
+|---|---|
+| DIM-01, straight wardrobe | 2264 mm side height and 964 mm opening. No depth assertion. |
+| MAT-01/02, 1000 × 2400 mm open wardrobe, 100 mm plinth | 16/19 mm sides gave a 965 mm opening. A 25 mm partition left 470 mm on each side. With a 25 mm bottom, 18 and 19 mm caps gave 2257 and 2256 mm side heights respectively. Verified contacts, partition section and workshop/legacy cutting thicknesses. |
+| MAT-03/04, two adjustable 25 mm shelves | Baseline placed shelf bottoms at 860.7/1621.3 mm and listed 18 mm stock in the legacy cut rows. Fixed bottoms were 856/1619 mm. Both shelf sections measured 25 mm, including the SVG paths in the visible A–A tab. Checked closed WebGL mesh vertices, cut quantity two and one nested sheet. A synthetic sheet price increase of 37 raised the estimate by 37. |
+| MAT-01/05/08 and REG-01, project serialization | 16 and 18.5 mm same-name records reopened with distinct IDs, sheet widths and prices after catalog metadata changed in memory. A legacy 17 mm standalone ID survived load and material sync. These are synthetic historical formats. |
+| MAT-03/06/07 and DIM-06 | A 10 mm-wide, 18.5 mm-thick free board retained its authored thickness axis and material. Zero, negative, NaN and infinite free-board extents generated issues. Separate units produced one 6 and one 8 mm back. A two-layer hanging shelf at two levels gave four 25 mm pieces and 350 mm overall stack height. The tested bench used two 3 mm drawer bottoms in contact with their box sides. |
+| DIM-02–05/07 and MAT-04/05 | Feasible pin calculations preserved requested values. Infeasible columns, drawers, zone pins, an unknown ID and an unavailable color thickness blocked tested output paths. Direct CNC and Excel button clicks made zero writes for the unknown material. A fatal issue in the second room blocked the all-room guard and restored the original room. |
+| SEC-01/02 | Analytic A–A and B–B box intersections and empty outside slice passed. Shelf coordinates matched the closed mesh and rendered A–A section. |
+| Family smoke | Ran `computeAll` and workshop-based pricing for all 17 ITEM_T entries, all base/wall/tall kitchen menu entries, straight, corner L/diagonal, open/free, floating, filler/gap, desk/vanity/dresser/console, folding, buffet and TV examples. Also ran every FURN_T room furniture entry, including display-only objects. Six configurations emitted blocking model issues, listed in KNOWN_ISSUES.md. |
+
+NOT RUN: full GUI edit/undo/mobile and file-picker workflows, multi-unit U/rotated plan parity, printed PDF/DXF content comparison, independent hardware/drilling, nesting and machine validation, supplier reference jobs and physical fabrication. The tests compare normal calculations and selected output routes. They do not establish production tolerances or exhaustive option coverage.

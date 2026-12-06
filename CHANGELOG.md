@@ -28,3 +28,15 @@ Commit a4b32e36cbbf9609b2bf41e60991eb6d79b1ea2d.
 
 ## Owner clarification — material thickness
 Documentation updated: board thickness follows selected material; existing library intentionally uses one thickness per record. Added material resolution contract, eight synthetic regression cases and three audit issues. Documentation only; no application code, production catalog, main or deployment changes.
+
+## Phase 1 — geometry and materials, first verified increment
+
+Branch `phase1-geometry-materials` starts at engineering-beta `93c199d`. The application and regression suite were tested at `3f6b784`.
+
+- Straight open shelf zones resolve the unit or individual shelf variant before distributing free height. Glass, double layers and shoe-shelf lips have separate physical extents. Shelf cuts retain the selected record ID.
+- Basic rectangular, open straight wardrobes now use the individual side, cap and partition thicknesses when calculating clear openings, back spans and shelf positions. The supported path uses full-width caps and a plinth or floor base. Door, drawer, split-cap, painted assembly and upper-cabinet construction still need separate verification.
+- Free boards carry their authored axis and material into workshop calculation. Kitchen floating shelves use their selected front finish for board thickness, double-layer offset, cut thickness and stack height. Item drawer bottoms meet the drawer sides at their top face and use the bottom material.
+- Project saves include the material library with the existing catalog, code and project-color relationships. Legacy standalone material IDs survive synchronization. Unavailable color thicknesses and physical board/material disagreements produce errors. Workshop rows report the physical blank thickness.
+- Infeasible pinned zones and excluded invalid parts now enter model diagnostics. Live workshop file, label, report, pack, glass-order and sheet entry points check before output. CSV and CNC handlers rebuild workshop data. Multi-room workshop checks restore the selected room. Production work-order actions have a current-design check. Historical documents and downstream file contents still require independent inspection.
+
+Run `python tests/phase1.py` with Python Playwright and Chromium. The runner uses a fresh browser profile and serves repository files through intercepted local requests. See TEST_CASES.md for observed measurements and KNOWN_ISSUES.md for the six family fixtures with outstanding model errors.
