@@ -1,6 +1,7 @@
 // Evaluated inside the real app in a fresh browser context.
 () => {
   const results = [];
+  const original=JSON.stringify(projectState());
   function assert(condition, message) {
     if (!condition) throw new Error(message);
   }
@@ -55,6 +56,14 @@
     near(list.reduce((n,row)=>n+row.qty,0),2);
     near(list[0].thk,25);
     near(list[0].mat.sheetW,260);
+  });
+  test("SEC-02 rendered A-A shelf contours", () => {
+    document.querySelector('[data-tab="sections"]').click();
+    betaDrawSection("x",model);
+    const paths=[...$("secAA").querySelectorAll("svg path")].filter(path=>path.querySelector("title")?.textContent.startsWith("رف —"));
+    near(paths.length,2);
+    const boxes=paths.map(path=>path.getBBox()).sort((a,b)=>a.y-b.y);
+    near(boxes[0].width,53.6);near(boxes[0].height,2.5);near(boxes[1].y-boxes[0].y,76.3);
   });
   test("MAT-03 closed 3D shelf vertices", () => {
     matById(thick).rgb=[17,77,127];
@@ -182,6 +191,47 @@
     assert(JSON.stringify(betaSlicePart(box,"z",60).polys[0])==="[[10,20],[50,20],[50,70],[10,70]]","B-B");
     near(betaSlicePart(box,"x",51).polys.length,0);
   });
+  test("MAT-03/07 unit-specific back variants and quantity", () => {
+    const eight=variant(8,160,244);syncColorMats();
+    function cabinet(id){
+      const u=newUnit(50);
+      u.sections=u.sections.slice(0,1);
+      u.sections[0].hasDoor=false;u.sections[0].zones=[newZone("open")];
+      u.mats={back:id};return u;
+    }
+    S.units=[cabinet("m_back6"),cabinet(eight)];
+    const data=computeAll();
+    const backs=data.parts.filter(p=>p.name.startsWith("ظهر —"));
+    near(backs.length,2);near(backs[0].d,.6);near(backs[1].d,.8);
+    const rows=workshop(data).list.filter(row=>row.name==="ظهر");
+    near(rows.length,2);
+    assert(rows.some(row=>row.thk===6&&row.qty===1&&row.mat.id==="m_back6"),"missing 6 mm back");
+    assert(rows.some(row=>row.thk===8&&row.qty===1&&row.mat.id===eight),"missing 8 mm back");
+  });
+  test("MAT-07 double floating shelves use the selected front finish", () => {
+    const u=newKitFShelf(90);
+    u.fs={n:2,gap:30,dbl:true};u.mats={door:thick};
+    S.units=[u];kitAuto(u);
+    const data=computeAll();
+    const boards=data.parts.filter(p=>p.name.startsWith("رف متعلق"));
+    near(boards.length,4);
+    for(const [index,z] of [0,2.5,30,32.5].entries()){
+      near(boards[index].z-elevOf(0),z);near(boards[index].h,2.5);
+    }
+    near(u.ov.dims.h,35);
+    near(data.cut[0].thk,25);near(data.cut[0].qty,4);
+    near(workshop(data).list.reduce((sum,row)=>sum+row.qty,0),4);
+  });
+  test("MAT-07 manufactured drawer bottom meets both box sides", () => {
+    const u=newItem("bench");S.units=[u];u.mats={bottom:"m_bottom3"};
+    const m=computeAll();
+    const floor=m.parts.find(p=>p.name.startsWith("قاع درج 1"));
+    const side=m.parts.find(p=>p.name.startsWith("جنب درج 1"));
+    near(floor.h,.3);near(floor.z+floor.h,side.z);
+    const cuts=m.cut.filter(p=>p.name.startsWith("قاع درج"));
+    assert(cuts.length===2&&cuts.every(p=>p.thk===3&&p.matKey==="mat:m_bottom3"),"drawer bottom cut mismatch");
+    near(workshop(m).list.filter(r=>r.mat.id==="m_bottom3").reduce((sum,r)=>sum+r.qty,0),2);
+  });
   test("REG-01 legacy material ID and selected thickness", () => {
     const saved=JSON.parse(JSON.stringify(projectState()));
     delete saved.matLib;
@@ -204,6 +254,8 @@
     assert(S.roomIdx===current&&S.units[0]===first,"changed active room");
     S.rooms.pop();
   });
+  applyProjectState(JSON.parse(original));
+  const review=[];
   const families={
     straight:()=>newUnit(100),cornerL:newCorner, diagonal:newCornerDiag,
     open:newOpenUnit,free:newFreeUnit,desk:newDeskUnit,desk2:newDesk2Unit,
@@ -218,6 +270,9 @@
     floating:newKitFShelf,kitchenCorner:()=>newKitCorner("blindL"),
     ...Object.fromEntries(Object.keys(ITEM_T).map(key=>[key,()=>newItem(key)]))
   };
+  for(const [group,types,make] of [["base",KIT_BASE_T,newKitBase],["wall",KIT_WALL_T,newKitWall],["tall",KIT_TALL_T,newKitTall]]){
+    for(const type of Object.keys(types))families[group+" "+type]=()=>make(60,type);
+  }
   for(const [name,create] of Object.entries(families)){
     test("family smoke "+name,()=>{
       S.units=[create()];
@@ -225,6 +280,7 @@
       assert(m.parts.every(p=>[p.x,p.y,p.z,p.w,p.d,p.h].every(Number.isFinite)),"nonfinite part");
       assert(Number.isFinite(quickPrice(m)),"invalid BOQ");
       near(m.unitSpans.length,1);
+      if(m.issues.length)review.push(name+" ("+m.issues.length+")");
     });
   }
   S.units=[];
@@ -235,7 +291,9 @@
       assert(data.furnParts.length>0,"empty furniture");
       assert(data.furnParts.every(p=>[p.w,p.d,p.h].every(n=>Number.isFinite(n)&&n>0)),"invalid geometry");
       assert(Number.isFinite(quickPrice(data)),"nonfinite price");
+      if(data.issues.length)review.push("room "+type+" ("+data.issues.length+")");
     });
   }
+  if(review.length)results.push("REVIEW model issue counts: "+review.join(", "));
   return results;
 }
