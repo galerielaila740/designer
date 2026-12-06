@@ -77,6 +77,7 @@
   test("MAT-01/05/08 variant identity and decimal project round trip", () => {
     zone.shelfOv={1:{mid:decimal},2:{mid:thin}};
     const saved=JSON.parse(JSON.stringify(projectState()));
+    matLib().cats.find(cat=>cat.mat==="fixture16").prices[16]=999;
     assert(applyProjectState(saved),"reload failed");
     const reopened=computeAll();
     const rows=workshop(reopened).list.filter(r=>[thin,decimal].includes(r.mat.id));
@@ -106,16 +107,44 @@
     assert(expGuard(),"valid model still blocked");
   });
   test("MAT-02 asymmetric structural override is blocked pending layout support", () => {
+    section.hasDoor=true;
     unit.mats.ceil=thick;
     const result=computeAll();
     assert(result.issues.some(i=>i.txt.includes("سقف")),"mismatch accepted");
     assert(!expGuard(),"bad ceiling exported");
-    delete unit.mats.ceil;
+    delete unit.mats.ceil; section.hasDoor=false;
+  });
+  test("MAT-01/02 asymmetric sides, caps and partition", () => {
+    const other=variant(19,110,244);
+    syncColorMats();
+    const extra=newSection();
+    extra.hasDoor=false; extra.zones=[newZone("open")];
+    unit.sections.push(extra);
+    unit.pMat={"جانب يمين#1":thin,"جانب شمال#1":other,"أرضية#1":thick,"فاصل رأسي#1|ق1":thick};
+    for(const [ceiling,sideHeight] of [[S.assign.carcass,225.7],[other,225.6]]){
+      unit.mats.ceil=ceiling;
+      const data=computeAll();
+      const [left,right]=data.parts.filter(p=>p.name.startsWith("جانب"));
+      near(right.x-left.x-left.w,96.5);near(left.h,sideHeight);near(right.h,sideHeight);
+      near(left.z,12.5);
+      const partition=data.parts.find(p=>p.name.startsWith("فاصل رأسي"));
+      near(partition.w,2.5);near(partition.x-left.w,47);near(right.x-partition.x-partition.w,47);
+      const upper=data.parts.find(p=>p.name.startsWith("سقف"));
+      near(upper.z+upper.h,240);near(left.z+left.h,upper.z);
+      assert(!data.issues.length,JSON.stringify(data.issues));
+      const cut=workshop(data).list;
+      near(cut.find(row=>row.name.startsWith("جانب يمين")).thk,16);
+      near(cut.find(row=>row.name.startsWith("جانب شمال")).thk,19);
+      near(data.cut.find(row=>row.name.startsWith("فاصل رأسي")).thk,25);
+      const section=betaSlicePart(partition,"z",100).polys[0];
+      near(Math.max(...section.map(p=>p[0]))-Math.min(...section.map(p=>p[0])),2.5);
+    }
+    unit.sections.pop();delete unit.mats.ceil;delete unit.pMat;
   });
   test("DIM-02/03 column pins", () => {
     near(colWidths([{w:40},{}],100)[1],60);
     zone.cols=[{w:60},{w:60},{}];
-    assert(!expGuard(),"infeasible columns exported");
+    assert(computeAll().issues.some(i=>i.txt.includes("عروض الأقسام"))&&!expGuard(),"infeasible columns exported");
     delete zone.cols;
   });
   test("DIM-04/05 drawer pins", () => {
@@ -130,6 +159,8 @@
     zones[0].h=300;section.zones=zones;
     assert(computeAll().issues.some(i=>i.txt.includes("المناطق")),"missing pin error");
     near(zones[0].h,300);
+    section.zones=[{type:"open",h:10,pin:true}];
+    assert(!expGuard(),"single impossible pin accepted");
     section.zones=[zone];
   });
   test("MAT-06/07 explicit frame, free-part ID and DIM-06 invalid extent", () => {
@@ -151,11 +182,37 @@
     assert(JSON.stringify(betaSlicePart(box,"z",60).polys[0])==="[[10,20],[50,20],[50,70],[10,70]]","B-B");
     near(betaSlicePart(box,"x",51).polys.length,0);
   });
+  test("REG-01 legacy material ID and selected thickness", () => {
+    const saved=JSON.parse(JSON.stringify(projectState()));
+    delete saved.matLib;
+    saved.materials.push({id:"legacy",name:"Legacy test",thk:17,price:123,sheetW:244,sheetH:122});
+    saved.assign.carcass="legacy"; delete saved.assign.thkMig;
+    saved.settings.thk=18;
+    assert(applyProjectState(saved),"legacy reload failed");
+    syncColorMats();
+    assert(S.assign.carcass==="legacy","rewrote old assignment");
+    near(matById("legacy").thk,17);
+  });
+  test("multi-room fatal export restores room selection", () => {
+    const first=newFreeUnit(100,240,60);
+    const bad=newFreeUnit(100,240,60);
+    bad.fp[0].w=-1;
+    S.units=[first];roomSync();
+    const current=S.roomIdx;
+    S.rooms.push({id:uid(),units:[bad],furn:[]});
+    assert(!expGuard(true),"invalid second room exported");
+    assert(S.roomIdx===current&&S.units[0]===first,"changed active room");
+    S.rooms.pop();
+  });
   const families={
     straight:()=>newUnit(100),cornerL:newCorner, diagonal:newCornerDiag,
     open:newOpenUnit,free:newFreeUnit,desk:newDeskUnit,desk2:newDesk2Unit,
     vanity:newVanity2Unit, dresser:newDresserUnit,console:newConsoleUnit,
-    night:newNightUnit,coffee:newCoffeeUnit,kitchenBase:()=>newKitBase(60,"drw"),
+    night:newNightUnit,coffee:newCoffeeUnit,
+    fold:()=>Object.assign(newDeskUnit(),{mode:"fold"}),
+    buffet:()=>Object.assign(newDresserUnit(),{mode:"buffet"}),
+    deskL:()=>Object.assign(newDeskUnit(),{mode:"L"}),
+    tv:()=>{const u=newItem("clad");u.it={...u.it,tv:true};return u;},kitchenBase:()=>newKitBase(60,"drw"),
     kitchenWall:()=>newKitWall(60,"flap"),kitchenTall:()=>newKitTall(60,"oven"),
     gap:()=>newKitGap(60,"dish"),filler:()=>newKitFill(5,"base"),
     floating:newKitFShelf,kitchenCorner:()=>newKitCorner("blindL"),
@@ -168,6 +225,16 @@
       assert(m.parts.every(p=>[p.x,p.y,p.z,p.w,p.d,p.h].every(Number.isFinite)),"nonfinite part");
       assert(Number.isFinite(quickPrice(m)),"invalid BOQ");
       near(m.unitSpans.length,1);
+    });
+  }
+  S.units=[];
+  for(const type of Object.keys(FURN_T)){
+    test("room furniture "+type,()=>{
+      S.furn=[{id:uid(),type}];
+      const data=computeAll();
+      assert(data.furnParts.length>0,"empty furniture");
+      assert(data.furnParts.every(p=>[p.w,p.d,p.h].every(n=>Number.isFinite(n)&&n>0)),"invalid geometry");
+      assert(Number.isFinite(quickPrice(data)),"nonfinite price");
     });
   }
   return results;
