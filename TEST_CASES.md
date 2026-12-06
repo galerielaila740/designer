@@ -39,3 +39,15 @@ Add executable tests to a dedicated tests/ directory. Keep test-only helpers sep
 - MAT-03: Mixed carcass/shelf/back/front thicknesses and change a shelf variant; check actual shelf geometry, affected free heights and section, preserving valid locked dimensions.
 - MAT-04: Unknown thickness, incompatible override or unavailable material variant: clear validation error, fabrication export blocked. Save/reopen preserves variant and thickness; old projects migrate without silent changes.
 - MAT-05: Change asymmetric side/top/bottom thicknesses in a valid model, verify joinery, drawer/door clearances and hardware against approved references; no stale cache or unintended resizing.
+
+## Additional material regression fixtures (synthetic, not actual stock)
+| ID | Fixture / expected invariant |
+|---|---|
+| MAT-01 | Same material family, separate 16 and 19 mm records: both remain available with their distinct catalog/price/IDs after save/reload. |
+| MAT-02 | W=1000 mm, left side 16 mm and right 19 mm: clear opening 965 mm if no other allowances; H=2400 P=100 top 19 bottom 25 -> between-panel side height 2256 mm. Conditional construction only. |
+| MAT-03 | Mixed 16/18/19/25 mm boards and 6/8 mm backs across units and roles; compare material-record thickness, actual physical geometry, sections, workshop and BOQ. |
+| MAT-04 | Change only shelf material from 18 to 25 mm; shelf thickness and affected clearances update, unrelated pinned geometry stays unchanged when feasible. |
+| MAT-05 | Decimal 18.5 mm record; round-trip without truncation. Unknown material ID, missing/zero thickness or conflicting overrides must warn and block fabrication rather than silently substitute MDF. |
+| MAT-06 | Narrow board where an in-plane dimension is smaller than thickness; verify explicit board frame, cutting dimensions, grain and drilling. |
+| MAT-07 | Per-unit and part-level material overrides, drawer hardware-specific thickness, layered assemblies, notches, back grooves; no incorrect global thickness or double deduction. |
+| MAT-08 | Save/reopen mixed material project and change catalog metadata; no silent changes to previously approved job without explicit revision. |

@@ -25,3 +25,6 @@ Commit a4b32e36cbbf9609b2bf41e60991eb6d79b1ea2d.
 - Owner confirmed board thickness varies by material; 18 mm is not a universal fixed value.
 - Updated agent rules, factory standards, geometry formulas, roadmap, known issues and five synthetic regression fixtures to require material/thickness variants and mixed-thickness construction.
 - Documentation only; no application code or tests changed/executed in this commit.
+
+## Owner clarification — material thickness
+Documentation updated: board thickness follows selected material; existing library intentionally uses one thickness per record. Added material resolution contract, eight synthetic regression cases and three audit issues. Documentation only; no application code, production catalog, main or deployment changes.

@@ -23,3 +23,9 @@ Status at engineering-beta baseline 2db3ae857a6c2da18316921ec4f33a17bd2cc912. Se
 Close only with reproduction, test evidence, commit and verified downstream impact. Keep open if only a warning or partial mitigation exists.
 
 - **K16 (P0): material-dependent thickness.** Owner clarified thickness varies by material. Existing roleThk and material logic must be traced end-to-end; search hard-coded/global thickness assumptions and verify mixed/asymmetric thickness geometry, section/BOQ/cut grouping, export validation and legacy save compatibility. Actual material catalogue remains pending. See MAT-01–05. Open until tested.
+
+## Material audit additions
+- K16 (P0): owner confirms variable board thickness. Audit roleThk vs actual generated part geometry and later applyMats assignment; role-specific sides/ceilings and all S.thk consumers need coverage. Do not assume this mismatch is reproduced for every unit.
+- K17 (P0): matById falls back to base MDF on unknown ID; assess manufacturing validation so missing material is not silently approved. syncColorMats may reset unavailable thickness; preserve historical job intent and flag conflicts.
+- K18 (P1): pieceFrame derives thickness axis from smallest extent unless pc override; test narrow/irregular boards, explicit axis and downstream machining.
+- Existing library's single-thickness records are intentional, not a bug requiring multi-thickness arrays. Actual server catalog remains unverified.

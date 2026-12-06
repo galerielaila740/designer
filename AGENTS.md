@@ -28,3 +28,6 @@ Arabic RTL, concise labels, visible units, keyboard/mouse and mobile where feasi
 
 ## Mandatory material-dependent thickness rule
 Owner clarification: board thickness varies with selected material. Never treat S.thk=18 or any global thickness as authoritative for every part. Resolve the selected material/thickness variant for each physical part, propagate it to geometry and all downstream outputs, and validate incompatible overrides. Existing material/role thickness mechanisms must be audited before introducing new ones. Preserve saved projects; flag unknown material specifications instead of guessing.
+
+## Material thickness — owner clarification
+Preserve existing one-material-record/one-thickness library model (matLib, catalog, code and project color slots). 18 mm is a fallback/working example only, not a universal manufacturing rule. Resolve each board's actual material and thickness before calculating dependent geometry; test mixed thicknesses across all consumers. Do not redesign the library or connect beta to live factory data. Missing or conflicting thickness must be flagged; never silently approve a fallback for fabrication.

@@ -29,3 +29,6 @@ Reviewable commit, reproducible tests and actual results, documented limitations
 
 ## P1 clarification — material-dependent thickness
 Treat material/thickness variant resolution as a P0 engineering requirement within P1, before certifying geometry or workshop outputs. Audit existing material library and roleThk paths, implement validated per-part resolution where missing, then run MAT-01–05 and mixed-thickness construction fixtures. Request approved supplier catalogue rather than assuming stock values.
+
+## Priority adjustment: material-driven geometry
+Start P0/P1 audit with existing material library, assignment resolution and physical board thickness parity. Use MAT-01..08 fixtures before expanding other unit families. Preserve current single-thickness record model. Then address fatal validation/export gates, dimensional pins, section parity and workshop reconciliation. Time-box the first Codex session by evidence and milestones rather than promise complete fabrication readiness overnight.
