@@ -1,0 +1,174 @@
+// Evaluated inside the real app in a fresh browser context.
+() => {
+  const results = [];
+  function assert(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  function near(actual, expected) {
+    assert(Math.abs(actual - expected) < 0.010001, `expected ${expected}, got ${actual}`);
+  }
+  function test(name, run) {
+    try { run(); results.push("PASS " + name); }
+    catch (error) { results.push("FAIL " + name + " " + error.message); }
+  }
+  function variant(mm, price, sheetW) {
+    const id = "fixture" + mm;
+    matLib().mats.push({id, name:"Test board", thks:[mm]});
+    matLib().cats.push({id:"cat"+mm, mat:id, name:"Test "+mm, sheetW, sheetH:122, prices:{[mm]:price}});
+    return "b_" + id;
+  }
+  const thin = variant(16, 100, 244);
+  const decimal = variant(18.5, 200, 252);
+  const thick = variant(25, 300, 260);
+  syncColorMats();
+  const unit = newUnit(100);
+  S.units = [unit];
+  S.height = 240;
+  S.base.h = 10;
+  unit.sections = [unit.sections[1]];
+  const section = unit.sections[0];
+  section.hasDoor = false;
+  const zone = section.zones[0];
+  section.zones = [zone];
+  zone.shelves = 2;
+  unit.mats = {shelf:thick};
+  const model = computeAll();
+  const shelves = model.parts.filter(p=>p.shRef);
+  test("DIM-01 side height and opening", () => {
+    const sides = model.parts.filter(p=>p.name.startsWith("جانب"));
+    near(sides[0].h, 226.4);
+    near(sides[1].x-sides[0].x-sides[0].w, 96.4);
+  });
+  test("MAT-03/04 shelf geometry, A-A and cutting rows", () => {
+    near(shelves.length, 2);
+    near(shelves[0].h, 2.5);
+    near(shelves[0].z, 85.6);
+    near(shelves[1].z, 161.9);
+    const points = betaSlicePart(shelves[0],"x",50).polys[0];
+    near(Math.min(...points.map(p=>p[1])),85.6);
+    near(Math.max(...points.map(p=>p[1])),88.1);
+    const row = model.cut.find(p=>p.name.startsWith("رف"));
+    near(row.thk,25);
+    near(row.qty,2);
+    assert(row.matKey==="mat:"+thick,"wrong cut material");
+    const list = workshop(model).list.filter(row=>row.mat.id===thick);
+    near(list.reduce((n,row)=>n+row.qty,0),2);
+    near(list[0].thk,25);
+    near(list[0].mat.sheetW,260);
+  });
+  test("MAT-03 closed 3D shelf vertices", () => {
+    matById(thick).rgb=[17,77,127];
+    V3.changed();
+    const scene=V3.arScene({open:false});
+    const group=scene?.groups.find(g=>g.rgb.join(",")==="17,77,127");
+    assert(group,"missing shelf mesh");
+    const heights=group.pos.filter((_,i)=>i%3===1);
+    near(Math.max(...heights)-Math.min(...heights),78.8);
+    assert(heights.every(y=>[0,2.5,76.3,78.8].some(h=>Math.abs(y-Math.min(...heights)-h)<.011)),"unexpected mesh heights");
+  });
+  test("MAT-02 / BOQ sheet price sensitivity", () => {
+    const count=workshop(model).nest.filter(sheet=>sheet.mat.id===thick).length;
+    near(count,1);
+    const cost=quickPrice(model);
+    matById(thick).price+=37;
+    near(quickPrice(model)-cost,37);
+    matById(thick).price-=37;
+  });
+  test("MAT-01/05/08 variant identity and decimal project round trip", () => {
+    zone.shelfOv={1:{mid:decimal},2:{mid:thin}};
+    const saved=JSON.parse(JSON.stringify(projectState()));
+    assert(applyProjectState(saved),"reload failed");
+    const reopened=computeAll();
+    const rows=workshop(reopened).list.filter(r=>[thin,decimal].includes(r.mat.id));
+    near(rows.length,2);
+    for(const [id,mm,price,width] of [[thin,16,100,244],[decimal,18.5,200,252]]){
+      const row=rows.find(r=>r.mat.id===id);
+      near(row.thk,mm); near(row.mat.price,price); near(row.mat.sheetW,width);
+      near(reopened.parts.find(p=>p.mid===id).h,mm/10);
+    }
+  });
+  // Reload replaces object identity. Restore the simple fixture for independent cases.
+  S.units=[unit];
+  delete zone.shelfOv;
+  test("MAT-04/05 invalid slot, material and direct workshop export", () => {
+    unit.mats.shelf="missing-record";
+    assert(preCheck().some(i=>i.lvl==="err"&&i.txt.includes("خامة")),"unknown accepted");
+    let writes=0;
+    const save=saveOut;
+    try {saveOut=()=>writes++; $("btnCnc").click(); $("btnXls").click();}
+    finally {saveOut=save;}
+    near(writes,0);
+    const slot={id:"testslot",mat:"fixture16",cat:"cat16",thk:19};
+    S.pcol.push(slot); syncColorMats(); unit.mats.shelf="c_testslot";
+    near(slot.thk,19);
+    assert(!expGuard(),"unavailable thickness accepted");
+    unit.mats.shelf=thick;
+    assert(expGuard(),"valid model still blocked");
+  });
+  test("MAT-02 asymmetric structural override is blocked pending layout support", () => {
+    unit.mats.ceil=thick;
+    const result=computeAll();
+    assert(result.issues.some(i=>i.txt.includes("سقف")),"mismatch accepted");
+    assert(!expGuard(),"bad ceiling exported");
+    delete unit.mats.ceil;
+  });
+  test("DIM-02/03 column pins", () => {
+    near(colWidths([{w:40},{}],100)[1],60);
+    zone.cols=[{w:60},{w:60},{}];
+    assert(!expGuard(),"infeasible columns exported");
+    delete zone.cols;
+  });
+  test("DIM-04/05 drawer pins", () => {
+    near(drawerFaces({drawers:2,drawerGap:.3,dh:[20,null]},50)[1].h,29.4);
+    section.zones=[Object.assign(newZone("drawer"),{drawers:3,drawerGap:.3,dh:[200,200,200]})];
+    assert(!expGuard(),"infeasible drawer exported");
+    section.zones=[zone];
+  });
+  test("DIM-07 zone pins and approximate preview", () => {
+    const zones=[{type:"open",pin:true,h:40},{type:"open",pin:false,h:20}];
+    near(zoneHeights(zones,100,5)[0],40);
+    zones[0].h=300;section.zones=zones;
+    assert(computeAll().issues.some(i=>i.txt.includes("المناطق")),"missing pin error");
+    near(zones[0].h,300);
+    section.zones=[zone];
+  });
+  test("MAT-06/07 explicit frame, free-part ID and DIM-06 invalid extent", () => {
+    const free=newFreeUnit();
+    const part={id:"fixture-narrow",type:"top",ax:"z",mat:decimal,x:2,y:0,z:15,w:1,d:40,h:1.85};
+    free.fp=[part]; S.units=[free];
+    const data=computeAll();
+    const row=workshop(data).list[0];
+    near(row.thk,18.5);near(pieceFrame(data.parts[0]).B,40);near(pieceFrame(data.parts[0]).A,1);
+    assert(row.mat.id===decimal,"lost part assignment");
+    for(const invalid of [0,-2,NaN,Infinity]){
+      part.w=invalid;
+      assert(computeAll().issues.length>0,"invalid free board accepted: "+invalid);
+    }
+  });
+  test("SEC-01 analytic sections", () => {
+    const box={x:10,y:20,z:30,w:40,d:50,h:60};
+    assert(JSON.stringify(betaSlicePart(box,"x",30).polys[0])==="[[20,30],[70,30],[70,90],[20,90]]","A-A");
+    assert(JSON.stringify(betaSlicePart(box,"z",60).polys[0])==="[[10,20],[50,20],[50,70],[10,70]]","B-B");
+    near(betaSlicePart(box,"x",51).polys.length,0);
+  });
+  const families={
+    straight:()=>newUnit(100),cornerL:newCorner, diagonal:newCornerDiag,
+    open:newOpenUnit,free:newFreeUnit,desk:newDeskUnit,desk2:newDesk2Unit,
+    vanity:newVanity2Unit, dresser:newDresserUnit,console:newConsoleUnit,
+    night:newNightUnit,coffee:newCoffeeUnit,kitchenBase:()=>newKitBase(60,"drw"),
+    kitchenWall:()=>newKitWall(60,"flap"),kitchenTall:()=>newKitTall(60,"oven"),
+    gap:()=>newKitGap(60,"dish"),filler:()=>newKitFill(5,"base"),
+    floating:newKitFShelf,kitchenCorner:()=>newKitCorner("blindL"),
+    ...Object.fromEntries(Object.keys(ITEM_T).map(key=>[key,()=>newItem(key)]))
+  };
+  for(const [name,create] of Object.entries(families)){
+    test("family smoke "+name,()=>{
+      S.units=[create()];
+      const m=computeAll();
+      assert(m.parts.every(p=>[p.x,p.y,p.z,p.w,p.d,p.h].every(Number.isFinite)),"nonfinite part");
+      assert(Number.isFinite(quickPrice(m)),"invalid BOQ");
+      near(m.unitSpans.length,1);
+    });
+  }
+  return results;
+}
