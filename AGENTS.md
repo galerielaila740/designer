@@ -25,3 +25,6 @@ Static browser app: index.html; js/p1.js (design, computation, 2D, workshop/BOQ)
 
 ## UX and localization
 Arabic RTL, concise labels, visible units, keyboard/mouse and mobile where feasible. Keep manual dimensions unchanged when valid; never silently normalize invalid pinned dimensions. Preserve design freedom, per-part overrides and undo/save behavior. Respect existing projects.
+
+## Mandatory material-dependent thickness rule
+Owner clarification: board thickness varies with selected material. Never treat S.thk=18 or any global thickness as authoritative for every part. Resolve the selected material/thickness variant for each physical part, propagate it to geometry and all downstream outputs, and validate incompatible overrides. Existing material/role thickness mechanisms must be audited before introducing new ones. Preserve saved projects; flag unknown material specifications instead of guessing.

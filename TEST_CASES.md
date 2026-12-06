@@ -32,3 +32,10 @@ No comprehensive browser or production certification has been established. Cases
 4. Technical-office comparison to approved historical drawings/cut lists and physical supervised sample before production approval.
 
 Add executable tests to a dedicated tests/ directory. Keep test-only helpers separate from production state. Document test command and output in each PR. Do not report this checklist as executed.
+
+## Material-dependent thickness regression fixtures (synthetic)
+- MAT-01: W=1000 mm, H=2400 mm, P=100 mm; top=18, bottom=25, left=16, right=19 mm. Under the stated full-width construction, side height=2257 mm and clear width=965 mm. A 25 mm internal partition leaves 940 mm total net column width. Verify 3D, sections and board list independently.
+- MAT-02: Same material family with two thickness variants; select each in turn, ensure correct part thickness, cut grouping, sheet specification and price; no accidental grouping by name alone.
+- MAT-03: Mixed carcass/shelf/back/front thicknesses and change a shelf variant; check actual shelf geometry, affected free heights and section, preserving valid locked dimensions.
+- MAT-04: Unknown thickness, incompatible override or unavailable material variant: clear validation error, fabrication export blocked. Save/reopen preserves variant and thickness; old projects migrate without silent changes.
+- MAT-05: Change asymmetric side/top/bottom thicknesses in a valid model, verify joinery, drawer/door clearances and hardware against approved references; no stale cache or unintended resizing.

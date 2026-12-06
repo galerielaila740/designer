@@ -21,3 +21,5 @@ Status at engineering-beta baseline 2db3ae857a6c2da18316921ec4f33a17bd2cc912. Se
 | K15 | P0 | Full browser, print, project compatibility and actual factory tests not certified. Report NOT RUN when unavailable. |
 
 Close only with reproduction, test evidence, commit and verified downstream impact. Keep open if only a warning or partial mitigation exists.
+
+- **K16 (P0): material-dependent thickness.** Owner clarified thickness varies by material. Existing roleThk and material logic must be traced end-to-end; search hard-coded/global thickness assumptions and verify mixed/asymmetric thickness geometry, section/BOQ/cut grouping, export validation and legacy save compatibility. Actual material catalogue remains pending. See MAT-01–05. Open until tested.

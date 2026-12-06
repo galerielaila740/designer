@@ -19,4 +19,9 @@ Commit a4b32e36cbbf9609b2bf41e60991eb6d79b1ea2d.
 ## Documentation handoff
 - Seven agent, factory, geometry, test, roadmap, issue and history documents prepared for Codex on engineering-beta.
 - Factory standards are working owner-stated rules; contradictory depths and unspecified hardware explicitly pending.
-- No application code changes in this documentation commit. No change to main or Pages settings. 
+- No application code changes in this documentation commit. No change to main or Pages settings.
+
+## Material thickness specification clarification
+- Owner confirmed board thickness varies by material; 18 mm is not a universal fixed value.
+- Updated agent rules, factory standards, geometry formulas, roadmap, known issues and five synthetic regression fixtures to require material/thickness variants and mixed-thickness construction.
+- Documentation only; no application code or tests changed/executed in this commit.

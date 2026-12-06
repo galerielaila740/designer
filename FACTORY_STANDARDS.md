@@ -31,3 +31,6 @@ Owner discussion contains both: (a) top/bottom depth equals overall depth minus 
 - Kitchen, desk, dresser, TV and free units: establish independent profiles; do not inherit wardrobe defaults blindly.
 
 For each approval record date, source, scope, parameter values and a reference drawing or actual measured part list. Never overwrite a historical project silently when defaults change.
+
+## Owner clarification — material-specific thickness
+Board thickness varies by material. The 18 mm carcass and 6/8 mm back values above are working defaults/examples, not universal limits. Maintain a material catalogue with approved available thickness variants and actual manufacturing thickness, sheet size, price, grain and edge treatment as applicable. Select a specific variant per part or role; allow mixed thicknesses in one unit. An explicit part override must resolve to a valid material variant or be flagged for review. Actual supplier thicknesses and tolerances are not yet supplied; example values are not approved inventory. Changing material must not silently retain an incompatible old thickness or silently change locked external dimensions.

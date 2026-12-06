@@ -26,3 +26,6 @@ Run independently approved reference projects for straight/L/U wardrobes, specia
 
 ## Definition of done per milestone
 Reviewable commit, reproducible tests and actual results, documented limitations, no production side effects, owner acceptance for fabrication-related defaults. Prefer incremental fixes over a wholesale rewrite.
+
+## P1 clarification — material-dependent thickness
+Treat material/thickness variant resolution as a P0 engineering requirement within P1, before certifying geometry or workshop outputs. Audit existing material library and roleThk paths, implement validated per-part resolution where missing, then run MAT-01–05 and mixed-thickness construction fixtures. Request approved supplier catalogue rather than assuming stock values.
