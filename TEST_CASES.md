@@ -1,0 +1,34 @@
+# Engineering verification plan
+
+No comprehensive browser or production certification has been established. Cases below are proposed acceptance fixtures, not test results. Use synthetic data, record input/state JSON, expected independent calculations, actual outputs, tolerance, code revision and PASS/FAIL/NOT RUN. Confirm tolerance with production; for initial exact integer-mm arithmetic fixtures compare within 0.1 mm as a test convention, not a machining tolerance.
+
+| ID | Fixture / expected invariant |
+|---|---|
+| DIM-01 | Straight wardrobe W=1000 H=2400 P=100 T=18 mm, full-width top/bottom; conditional side height 2264 mm and internal width 964 mm. Depth explicitly not asserted pending conflicting rules. |
+| DIM-02 | Clear width 1000 mm; pinned columns 600+600 plus auto: validation error, no fabrication export; no overflow silently accepted. |
+| DIM-03 | Clear width 1000 mm; pinned 400 and auto: 400/600 mm assuming input width already net of partitions. |
+| DIM-04 | Drawer available 500 mm, three requested 200 mm fronts, 3 mm gap: infeasible, warning and export blocked; no silently approved resizing. |
+| DIM-05 | Current drawerFaces convention subtracts n gaps: 500 mm, two drawers, 3 mm gap, one pinned 200 mm -> auto 294 mm; confirm actual physical gap convention with owner before certifying. |
+| DIM-06 | Empty, zero, negative, NaN, huge and out-of-range inputs: error, no disappearing pieces without explanation. |
+| DIM-07 | Pinned zone heights exceed space; detect any zoneHeights rescaling; preserve valid pins. |
+| SEC-01 | Box x=10 y=20 z=30 w=40 d=50 h=60 cm: A-A at x=30 => y20..70/z30..90; B-B at z=60 => x10..50/y20..70; outside => empty. |
+| SEC-02 | Shelf depth override and unequal drawer fronts appear at actual positions in 3D and section; move plane and verify intersection membership. |
+| SEC-03 | Concave extruded notch, ring/hole, sloped panel; compare analytic intersection to mesh, no filled voids; test cut at vertices/edges. |
+| SEC-04 | L/U and diagonal corner, rotated units, rod both orientations, closed aluminum/glass door; compare coordinate convention and unsupported warning. |
+| SEC-05 | Compare tab sections, printed PDF sheets and exported drawing; correct cut line, direction, dimensions, scale and no duplicate labels. |
+| PART-01 | Two same-name/same-size parts; edit one via stable ID only, verify other unchanged across views and workshop. |
+| CUT-01 | Single approved finished board with 1 mm band on opposite edges: if the approved blank deduction is band thickness, expected blank length = finished length minus 2 mm. Test all edge permutations and prevent double deduction. |
+| CUT-02 | 6/8 mm back, shelves of different depth, grain matching and mixed material sheet sizes; quantities and IDs reconcile. |
+| CUT-03 | Notched blank, grooves, drilling, oversized board, nesting rotation/kerf/trim; no unsupported shape treated as complete CNC file. |
+| BOQ-01 | Reconcile physical boards, hardware, glass, aluminum and lighting with independent counts; no duplicates from animation/hidden meshes. |
+| UX-01 | Draw straight cabinet, L/U, kitchen, desk, dresser, TV/free unit; add/move/delete/undo, save/reopen, resize, mobile and desktop. |
+| ISO-01 | Original and beta storage isolated; no production network writes, no original Pages changes. |
+| REG-01 | Load old project fixture, compare unchanged valid geometry and save/load round trip. |
+
+## Gate sequence
+1. node --check on changed JS; pure function assertions (Node).
+2. Headless browser smoke tests if available: console errors, load/save, key workflows, screenshots and SVG inspection.
+3. Cross-output invariant tests using actual computeAll/workshop data; independent reference calculations, not the same formula twice.
+4. Technical-office comparison to approved historical drawings/cut lists and physical supervised sample before production approval.
+
+Add executable tests to a dedicated tests/ directory. Keep test-only helpers separate from production state. Document test command and output in each PR. Do not report this checklist as executed.
