@@ -14,7 +14,7 @@ Status at engineering-beta baseline 2db3ae857a6c2da18316921ec4f33a17bd2cc912. Se
 | K08 | P1 | Old section tab replaced by betaSlicePart/betaDrawSection in Beta 02. Verify shape holes/rings, polygon edges, cylinders, rotated corners, actual 3D transforms, unit bounds and omitted parts. Current section is closed-position preview, not approved production drawing. |
 | K09 | P1 | Printed sheets/other 2D consumers not demonstrated to use Beta 02 section geometry; audit independently. |
 | K10 | P1 | boardsOf/workshop paths need reconciliation with computeAll().cut, faces, furniture, cut allowances, grain, hardware and nesting. |
-| K11 | P0 | Factory depth instructions conflict (2 vs 20 mm for bottom). Back/groove, door gaps, butterfly and supplier hardware dimensions incomplete. No invented defaults. |
+| K11 | P0 | The owner confirmed a 20 mm front setback for wardrobe boards and the clearances documented in FACTORY_STANDARDS.md. Back and groove details, butterfly fittings and supplier hardware dimensions still require confirmation. |
 | K12 | P0 | Beta network/storage isolation added, but verify all direct storage access, external scripts and network paths in browser. No original projects or cloud writes allowed. |
 | K13 | P1 | No confirmed independent live beta URL; connector cannot create repo/configure Pages in current workflow. Owner setup needed; do not alter original deployment. |
 | K14 | P1 | Large bundled scripts impair maintainability. Extract pure helpers with regression coverage gradually. |
@@ -59,3 +59,9 @@ The folding-desk rail and two layered shelves now use matching drawing and sheet
 | Folding desk, TV shelf and laundry shelf | The listed board geometry and quantities pass software checks. Wall fixing and the layered shelves still need confirmation of fastening, lamination, edge treatment and any load rating for fabrication. |
 
 Supplier stock measurements, machine validation and a supervised sample build remain outstanding. The listed dimensions use the synthetic catalog or the app's existing stock settings.
+
+## Phase 3 scope
+
+- The DEP fixtures verify straight wardrobe geometry, closed 3D, section, elevation, both cutting lists and pricing. The BLK fixtures verify continuous sides, both split-side forms and the separate upper box. The full-depth divider and existing back require an approved groove or other joinery detail before fabrication.
+- The 3 mm vertical gap is verified for the tested hinged overlay layouts. Inset doors separated by a structural board and fronts on separate sliding tracks require hardware and construction checks. Perpendicular corner meetings still require a physical fit check.
+- Finished aluminum orders specify the outer dimensions. Internal frame cuts, glazing deductions and hardware remain supplier work. Shaped-board band deductions retain the existing fabrication hold.
