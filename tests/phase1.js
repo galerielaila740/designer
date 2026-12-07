@@ -386,6 +386,17 @@
     assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
     applyProjectState(JSON.parse(original));
   });
+  test("factory coplanar L arm adjustment retains outside envelope and divider center", () => {
+    const input=[{a0:0,w:40},{a0:40.3,w:40},{a0:80.6,w:40}];
+    const output=aluAdjustCoplanarLeaves(input,"alu",.3);
+    near(output[0].a0,0);near(output[2].a0+output[2].w,120.6);
+    for(let i=1;i<output.length;i++){
+      near(output[i].a0-output[i-1].a0-output[i-1].w,.5);
+      near((output[i].a0+output[i-1].a0+output[i-1].w)/2,input[i].a0-.15);
+    }
+    near(input[0].w,40);
+    near(aluAdjustCoplanarLeaves(input,"flat",.3)[0].w,40);
+  });
   test("factory mixed leaf gap layout preserves wood gaps and external clearances", () => {
     const unit=newUnit(120);
     unit.ov={...unit.ov,doors:{style:"flat",gap:.3,mount:"overlay"}};

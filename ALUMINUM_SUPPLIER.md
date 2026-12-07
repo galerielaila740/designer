@@ -10,3 +10,6 @@ Follow-up: upper leaves sharing lower spans now use the same cumulative gap posi
 - Wood-only horizontal gaps retain the existing settings.
 - Supplier order specifies finished external door dimensions; no supplier profile cutting approval required.
 - Validate upper and lower front geometry independently; do not force equal widths when different material gaps require different widths.
+
+## Corner and vertical draft
+Same-plane aluminum leaves on each L arm now adjust around the existing gap midpoint, preserving the outer envelope and original structural divider positions. The perpendicular meeting, folding corner hardware, hinge mounting and legacy corner panel UI remain unverified. Nonstandard gap geometry is reported rather than guessed. Shared straight overlay upper doors with matching lower datum now target 3 mm vertical clearance; independent, inset, split-box and interrupted ranges are excluded from this targeted change and require testing. This is a draft implementation; browser and syntax checks NOT RUN. Regression arithmetic case added. No contour cut guard removed.
