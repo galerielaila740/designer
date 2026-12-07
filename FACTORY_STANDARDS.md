@@ -17,8 +17,17 @@ Status: owner-provided working rules from prior design discussions, not a signed
 | Special units | L/U layouts and notches for columns/beams | Must affect physical parts, sections and cut/BOQ |
 | Lighting | Under-cabinet and internal glass-unit lights configurable | Channel, wiring and hardware specifications TBD |
 
-## Critical ambiguity — do not resolve silently
-Owner discussion contains both: (a) top/bottom depth equals overall depth minus 2 mm; (b) sides and bottom have equal depth, overall depth minus 20 mm. These statements conflict for the bottom. Keep separate configurable construction profiles or flag the rule as unresolved; ask owner to approve the correct depth for each part before a default or golden cutting list is certified.
+## Owner-approved wardrobe depth — 2026-12-07
+
+The entered nominal wardrobe depth D excludes door thickness. The left side, right side, bottom and top have physical depth D - 20 mm. The entire 20 mm setback is at the front; retain the common rear datum. Example: D=600 mm gives 580 mm for all four boards. This supersedes the earlier 2 mm statement.
+
+Blakar (upper wardrobe compartment) uses the same depth rule, preserving the original main-branch construction modes (between continuous sides, split sides/shared board, separate box). Do not change the original assembly logic. Resolve material thickness per board. Preserve existing saved projects and flag infeasible dimensions. Back groove and panel positioning details remain unresolved; do not infer them from the front setback. Scope: wardrobe and blakar, not unrelated furniture families.
+
+## Owner-approved priorities and front clearances — 2026-12-07
+
+Adjacent horizontal leaves involving aluminum: 5 mm. Vertically stacked fronts: 3 mm regardless of material. Wood-only horizontal gaps retain existing settings. Aluminum orders use finished external dimensions, without wooden edge-band deductions; supplier handles internal profile and glazing deductions.
+
+Prioritize standard wardrobes, blakar, mixed-material doors, L/U and architectural notches, cutting/BOQ and drawing parity. Defer sloped roofs, curved plinths and solid table legs; retain existing fabrication restrictions. No production approval without verification.
 
 ## Pending production confirmation
 - Back groove inset, width, depth, assembly sequence, back-panel sizing and whether applied/rebated/grooved.
