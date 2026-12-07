@@ -88,7 +88,7 @@ All stock measurements above are from synthetic fixtures. Physical measurements 
 
 ## Owner-approved wardrobe depth and blakar fixtures — 2026-12-07
 
-Independent expected results; not yet executed in the application. All values in mm. Do not change unrelated unit families.
+Independent expected results in mm. The DEP, BLK and FRONT fixtures are executable in `tests/phase1.js` and run with `python tests/phase1.py --focused`.
 
 - DEP-01: straight wardrobe D=600, left/right/top/bottom physical depth 580; rear datum unchanged, front setback exactly 20. Verify geometry, sections, elevation depth annotation, both cut paths and BOQ. Door thickness excluded from entered D.
 - DEP-02: D=450 gives 430; repeat at D=750 gives 730. Changing door material/thickness must not change board depth or nominal D.
@@ -102,3 +102,5 @@ Independent expected results; not yet executed in the application. All values in
 - CONT-01: 1000 x 1000 orthogonal L contour, band only on notch edges; outside envelope remains unchanged; preserve edge identities and machining datum. Keep fabrication hold until full integration is verified.
 
 Run fixtures on current integrated beta; compare against main for assembly mode and legacy compatibility, not for superseded depth arithmetic. No physical fabrication certification implied.
+
+Phase 3 Chromium run. The focused suite passed 45 cases, including 11 DEP, BLK and FRONT cases. The full run passed 127 cases with zero uncaught page errors. The slope, round-end and table smoke cases reported their six existing fabrication holds. The drawing dimension, pilot reference and contour reference scripts passed 4, 7 and 6 Node assertions respectively.

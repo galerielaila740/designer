@@ -466,6 +466,162 @@
       assert(!expGuard(false),"corner exported with scaled contour");
     });
   }
+  function wardrobeFixture(width=100,depth=60) {
+    const unit=newUnit(width);
+    unit.sections=[Object.assign(newSection(),{leaves:2,zones:[newZone("open")]})];
+    unit.ov={dims:{d:depth,h:240},base:{type:"floor"},doors:{style:"flat",mount:"overlay",gap:.8}};
+    S.units=[unit];
+    S.active=0;
+    return unit;
+  }
+  const framePart=part=>!part.anim&&/^(جانب|أرضية|سقف|قاع(?:[/]سقف)? البلاكار)/.test(part.name);
+  const quantity=rows=>rows.reduce((total,row)=>total+row.qty,0);
+  function checkFrameDepth(model,count,depth) {
+    const parts=model.parts.filter(framePart);
+    near(parts.length,count);
+    for(const part of parts){near(part.y,0);near(part.d,depth);}
+    const cuts=model.cut.filter(framePart);
+    near(quantity(cuts),count);
+    for(const cut of cuts)near(cut.W,depth);
+    const rows=workshop(model).list.filter(row=>row.boards.some(framePart));
+    near(quantity(rows),count);
+    for(const row of rows)assert([row.L,row.W].some(size=>Math.abs(size-depth)<.011),"missing finished depth in workshop");
+    return parts;
+  }
+  function frontBounds(model,match) {
+    const leaves=new Map();
+    for(const part of model.parts.filter(p=>p.anim?.id&&match(p)&&["door","alu","glass"].includes(p.mat)&&!p.fin)){
+      const bounds=leaves.get(part.anim.id)||{x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+      bounds.x0=Math.min(bounds.x0,part.x);bounds.x1=Math.max(bounds.x1,part.x+part.w);
+      bounds.z0=Math.min(bounds.z0,part.z);bounds.z1=Math.max(bounds.z1,part.z+part.h);
+      leaves.set(part.anim.id,bounds);
+    }
+    return [...leaves.values()].sort((a,b)=>a.x0-b.x0);
+  }
+  test("DEP-01 600 mm nominal depth in geometry, section, elevation, cut lists and BOQ",()=>{
+    const unit=wardrobeFixture();
+    unit.sections[0].hasDoor=false;
+    const stock=matById(roleMatId("ceil",unitA(unit)));
+    const top={...stock,id:"fixture_dep_top",rgb:[81,174,39],thk:19};
+    S.materials.push(top);unit.mats={ceil:top.id};
+    const model=computeAll(),parts=checkFrameDepth(model,4,58);
+    for(const part of parts){
+      const profile=betaSlicePart(part,"x",part.x+part.w/2).polys[0];
+      near(Math.min(...profile.map(([y])=>y)),0);
+      near(Math.max(...profile.map(([y])=>y)),58);
+    }
+    drawElevation();
+    assert($("svgHost").textContent.includes("600")&&$("svgHost").textContent.includes("580"),"nominal or physical depth missing from elevation");
+    V3.changed();
+    const mesh=V3.arScene({open:false})?.groups.find(group=>group.rgb.join(",")===top.rgb.join(","));
+    assert(mesh,"missing closed top mesh");
+    const depth=mesh.pos.filter((_,index)=>index%3===2);
+    near(Math.max(...depth)-Math.min(...depth),58);
+    assert(Number.isFinite(quickPrice(model))&&quickPrice(model)>0,"wardrobe missing from estimate");
+  });
+  test("DEP-02 depth follows nominal input and is independent of door material",()=>{
+    const unit=wardrobeFixture(100,45);
+    checkFrameDepth(computeAll(),4,43);
+    unit.ov.dims.d=75;
+    checkFrameDepth(computeAll(),4,73);
+    unit.ov.doors.style="alu";
+    checkFrameDepth(computeAll(),4,73);
+    near(uDims(unit).d,75);
+  });
+  test("DEP-03 invalid depth preserves input and blocks fabrication",()=>{
+    const unit=wardrobeFixture();
+    for(const depth of [2,1.5,0,-2]){
+      unit.ov.dims.d=depth;
+      const model=computeAll();
+      assert(model.issues.some(issue=>issue.txt.includes("20 مم")),"missing invalid depth error");
+      assert(!expGuard(false),"invalid depth accepted for export");
+      assert(unit.ov.dims.d===depth,"entered depth changed");
+    }
+  });
+  for(const [id,mode,sideCount,sharedCount,boxCount] of [
+    ["BLK-01",{},2,1,0],
+    ["BLK-02",{cross:true},4,1,0],
+    ["BLK-02",{split:true},4,1,0],
+    ["BLK-03",{box:true},4,0,2]
+  ]){
+    test(id+" preserves sides and shared or separate boards "+JSON.stringify(mode),()=>{
+      const unit=wardrobeFixture();
+      Object.assign(unit.blakar,{on:true,door:true,crossAuto:false,...mode});
+      const model=computeAll(),parts=checkFrameDepth(model,2+sideCount+sharedCount+boxCount,58);
+      near(parts.filter(part=>part.name.startsWith("جانب")).length,sideCount);
+      near(parts.filter(part=>part.name.startsWith("قاع/سقف البلاكار المشترك")).length,sharedCount);
+      near(parts.filter(part=>/^(قاع البلاكار|سقف تحت البلاكار)/.test(part.name)).length,boxCount);
+      const lower=frontBounds(model,p=>p.ref?.t==="leaf"),upper=frontBounds(model,p=>p.ref?.t==="blk");
+      near(lower.length,2);near(upper.length,2);
+      near(upper[0].z0-lower[0].z1,.3);
+    });
+  }
+  test("BLK-04 mixed stock and independently sized upper and lower leaves",()=>{
+    const unit=wardrobeFixture();
+    const topId=variant(25,300,260),sideId=variant(16,100,244);
+    syncColorMats();
+    unit.mats={ceil:topId,exterior:sideId,endside:sideId};
+    Object.assign(unit.blakar,{on:true,door:true,box:true,crossAuto:false});
+    unit.sections[0].leafStyles=["flat","flat"];
+    unit.sections[0].blkStyles=["alu","flat"];
+    const model=computeAll(),parts=checkFrameDepth(model,8,58);
+    for(const cap of parts.filter(part=>part.name.startsWith("سقف")))near(cap.h,2.5);
+    for(const side of parts.filter(part=>part.name.startsWith("جانب")))near(side.w,1.6);
+    const lower=frontBounds(model,p=>p.ref?.t==="leaf"),upper=frontBounds(model,p=>p.ref?.t==="blk");
+    near(lower[1].x0-lower[0].x1,.8);
+    near(upper[1].x0-upper[0].x1,.5);
+    near(upper[0].z0-lower[0].z1,.3);
+    near(lower[0].x1-lower[0].x0,49.6);
+    near(upper[0].x1-upper[0].x0,49.75);
+    const order=glassOrder(model).alu;
+    near(quantity(order),1);
+    assert(order.some(row=>Math.abs(row.W-(upper[0].x1-upper[0].x0))<.011),JSON.stringify({upper,order}));
+  });
+  test("BLK-04 independently divided upper and L arm have separate horizontal and vertical gaps",()=>{
+    const unit=wardrobeFixture();
+    Object.assign(unit.blakar,{on:true,door:true,ind:true,secs:[{leaves:2}],styles:{0:"alu"},crossAuto:false});
+    let model=computeAll(),lower=frontBounds(model,p=>p.ref?.t==="leaf"),upper=frontBounds(model,p=>p.ref?.t==="blkI");
+    near(upper[1].x0-upper[0].x1,.5);near(upper[0].z0-lower[0].z1,.3);
+    const corner=newCorner();
+    corner.cA.n=2;
+    corner.ov={dims:{d:60,dB:60,h:240},doors:{style:"flat"}};
+    corner.blkStyleA="alu";
+    Object.assign(corner.blakar,{on:true,door:true,crossAuto:false});
+    S.units=[corner];
+    model=computeAll();lower=frontBounds(model,p=>p.ref?.t==="cA");upper=frontBounds(model,p=>p.ref?.t==="cblkA");
+    near(upper.length,2);near(upper[1].x0-upper[0].x1,.5);near(upper[0].z0-lower[0].z1,.3);
+    near(model.parts.find(p=>p.name.startsWith("جنب A")).d,58);
+    near(model.parts.find(p=>p.name.startsWith("جنب B")).w,58);
+  });
+  test("FRONT-01 a mixed 1000 mm span gives two 497.5 mm leaves and exact supplier width",()=>{
+    const unit=wardrobeFixture();
+    unit.sections[0].leafStyles=["alu","flat"];
+    const model=computeAll(),leaves=frontBounds(model,p=>p.ref?.t==="leaf");
+    near(leaves.length,2);
+    for(const leaf of leaves)near(leaf.x1-leaf.x0,49.75);
+    near(leaves[1].x0-leaves[0].x1,.5);
+    near(glassOrder(model).alu[0].W,49.75);
+  });
+  test("FRONT-02 wood blank deducts four bands and aluminum order retains finished size",()=>{
+    const unit=wardrobeFixture(50);
+    unit.ov.dims.h=200;
+    unit.sections[0].leaves=1;
+    let model=computeAll(),row=workshop(model).list.find(row=>row.name==="ضلفة");
+    near(row.L,200);near(row.W,50);near(row.cutL,199.8);near(row.cutW,49.8);
+    unit.ov.doors.style="alu";
+    model=computeAll();row=glassOrder(model).alu[0];
+    near(row.W,50);near(row.H,200);near(row.qty,1);
+    assert(!workshop(model).list.some(row=>row.name==="ضلفة"),"aluminum included in wood blanks");
+    assert(!model.cut.some(row=>row.name.startsWith("ضلفة")),"aluminum included in legacy wood cuts");
+  });
+  test("FRONT-02 sliding aluminum supplier row uses the closed leaf envelope",()=>{
+    const unit=wardrobeFixture();
+    Object.assign(unit.ov.doors,{style:"alu",sliding:true,sldN:2});
+    const model=computeAll(),leaves=frontBounds(model,p=>p.ref?.t==="sld"),rows=glassOrder(model).alu;
+    near(leaves.length,2);near(quantity(rows),2);
+    for(const leaf of leaves)assert(rows.some(row=>Math.abs(row.W-(leaf.x1-leaf.x0))<.011&&
+      Math.abs(row.H-(leaf.z1-leaf.z0))<.011),"finished sliding leaf missing from supplier order");
+  });
   applyProjectState(JSON.parse(original));
   if(focused)return results;
   const review=[];
