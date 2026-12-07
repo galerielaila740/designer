@@ -28,4 +28,4 @@ Add a pure grouping helper and a view-mode toggle in the cutting tab. Derive mem
 9. Switching modes does not mutate project state, material settings or dimensions.
 10. Print simple list, verify totals and member traceability after save/reopen.
 
-Status: specification only, no app integration or browser verification yet. Rebase on integrated Phase 3 before implementation/merge. Main remains untouched.
+The Chromium regression suite covers edge-band deductions for identical finished boards, legacy edge overrides, mode switching and nesting, print totals and project provenance after reopening, and the invalid-design print guard. The simple view uses the workshop blank calculation without packing sheets. Shaped boards appear separately with their contour coordinates and require advanced review before printing.

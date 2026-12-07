@@ -65,3 +65,8 @@ Supplier stock measurements, machine validation and a supervised sample build re
 - The DEP fixtures verify straight wardrobe geometry, closed 3D, section, elevation, both cutting lists and pricing. The BLK fixtures verify continuous sides, both split-side forms and the separate upper box. The full-depth divider and existing back require an approved groove or other joinery detail before fabrication.
 - The 3 mm vertical gap is verified for the tested hinged overlay layouts. Inset doors separated by a structural board and fronts on separate sliding tracks require hardware and construction checks. Perpendicular corner meetings still require a physical fit check.
 - Finished aluminum orders specify the outer dimensions. Internal frame cuts, glazing deductions and hardware remain supplier work. Shaped-board band deductions retain the existing fabrication hold.
+
+## Phase 4 scope
+
+- Simple reports require a design that passes the existing export guard. Shaped and split pieces require advanced review. Contour coordinates in the simple preview are reference information for that review.
+- Saved edge overrides using the earlier shared key still apply to all matching workshop groups until an edge is edited for a specific treatment in advanced mode.
