@@ -84,3 +84,23 @@ Run `python tests/phase1.py --focused`, then `python tests/phase1.py`. The focus
 | Aluminum doors and banded corners | Eight aluminum frame members appear in the two-door preview. No wood door rows are generated for them, and production export is blocked. The 1000 × 1000 mm L top and 900 × 900 mm diagonal top match the closed WebGL vertices and the undeducted workshop contours. Unverified band deductions on their contours block export. |
 
 All stock measurements above are from synthetic fixtures. Physical measurements and signed hardware, profile and machining specifications were unavailable.
+
+
+## Owner-approved wardrobe depth and blakar fixtures — 2026-12-07
+
+Independent expected results in mm. The DEP, BLK and FRONT fixtures are executable in `tests/phase1.js` and run with `python tests/phase1.py --focused`.
+
+- DEP-01: straight wardrobe D=600, left/right/top/bottom physical depth 580; rear datum unchanged, front setback exactly 20. Verify geometry, sections, elevation depth annotation, both cut paths and BOQ. Door thickness excluded from entered D.
+- DEP-02: D=450 gives 430; repeat at D=750 gives 730. Changing door material/thickness must not change board depth or nominal D.
+- DEP-03: D=20 or less is invalid; preserve entered input, warn and block fabrication. Do not silently clamp. Back groove specification remains separate.
+- BLK-01: D=600 with continuous sides and between-sides upper divider; preserve main assembly, all applicable carcass boards depth 580; compare expected shared/independent part counts against main.
+- BLK-02: same depth with split sides and one shared horizontal board; no duplicate shared board in either cut path.
+- BLK-03: same depth with independent upper box; separate lower top and upper bottom, both counted once and depth 580.
+- BLK-04: repeat with different valid material thicknesses, upper/lower wood/aluminum combinations, and a corner unit. Validate 3 mm vertical gap and 5 mm horizontal aluminum adjacency independently.
+- FRONT-01: two equal leaves occupying a 1000 mm finished front span after outer gaps, with one aluminum leaf and one 5 mm internal gap: each finished width 497.5.
+- FRONT-02: finished 500 x 2000 wooden leaf, four 1 mm bands: blank 498 x 1998. Aluminum leaf of same finished size: supplier row 500 x 2000, no wood blank.
+- CONT-01: 1000 x 1000 orthogonal L contour, band only on notch edges; outside envelope remains unchanged; preserve edge identities and machining datum. Keep fabrication hold until full integration is verified.
+
+Run fixtures on current integrated beta; compare against main for assembly mode and legacy compatibility, not for superseded depth arithmetic. No physical fabrication certification implied.
+
+Phase 3 Chromium run. The focused suite passed 45 cases, including 11 DEP, BLK and FRONT cases. The full run passed 127 cases with zero uncaught page errors. The slope, round-end and table smoke cases reported their six existing fabrication holds. The drawing dimension, pilot reference and contour reference scripts passed 4, 7 and 6 Node assertions respectively.

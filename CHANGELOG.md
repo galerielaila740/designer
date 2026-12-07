@@ -2,6 +2,12 @@
 
 This is the development history, not a production approval log.
 
+## Phase 3 — wardrobe depth, blakar and aluminum supplier orders
+
+- Wardrobe carcass boards use nominal depth less 20 mm at the front. The existing rear datum and blakar assembly options are retained. Straight elevations show the nominal and board depths in millimetres.
+- Straight hinged fronts and coplanar leaves on corner arms use a 5 mm horizontal gap at aluminum adjacencies. Tested stacked overlay fronts use 3 mm vertically. Lower and upper leaves use their own material styles to determine horizontal gaps.
+- Aluminum supplier rows use finished dimensions from closed geometry to 0.1 mm. Wood blanks still use the configured edge-band deductions. DEP, BLK and FRONT fixtures run with the focused browser suite.
+
 ## Beta 02 — adjustable section preview
 Commit 2db3ae857a6c2da18316921ec4f33a17bd2cc912 (verified from branch).
 - Added betaSlicePart and betaDrawSection using computeAll().parts; section planes adjustable by numeric/range inputs.
