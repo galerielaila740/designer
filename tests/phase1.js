@@ -386,14 +386,16 @@
     assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
     applyProjectState(JSON.parse(original));
   });
-  test("pilot aluminum door stays outside sheet cuts and blocks production output", () => {
+  test("pilot aluminum door is ordered complete and stays outside sheet cuts", () => {
     const unit=newUnit(100);
     unit.ov={...unit.ov,doors:{style:"alu"}}; S.units=[unit];
     const model=computeAll();
     near(model.parts.filter(p=>p.mat==="alu"&&p.anim?.kind==="door").length,8);
-    near(model.issues.filter(i=>i.lvl==="err"&&i.txt.includes("قطاع الألومنيوم")).length,2);
+    near(model.issues.filter(i=>i.lvl==="err"&&i.txt.includes("قطاع الألومنيوم")).length,0);
+    const order=glassOrder(model); near(order.alu.reduce((n,r)=>n+r.qty,0),2);
+    near(order.glass.length,0);
     assert(!workshop(model).list.some(r=>r.name==="ضلفة"),"aluminum listed as sheet stock");
-    assert(!expGuard(false),"unapproved profile or glass deduction exported");
+    assert(!preCheck().some(i=>i.txt.includes("خصومات الزجاج")),"supplier fabrication wrongly blocks finished-door order");
   });
   for(const [name,create,span] of [["L",newCorner,100],["diagonal",newCornerDiag,90]]){
     test(`pilot ${name} corner preserves its finished contour and blocks unverified band deductions`, () => {
