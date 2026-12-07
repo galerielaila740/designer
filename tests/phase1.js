@@ -614,6 +614,53 @@
     assert(!workshop(model).list.some(row=>row.name==="ضلفة"),"aluminum included in wood blanks");
     assert(!model.cut.some(row=>row.name.startsWith("ضلفة")),"aluminum included in legacy wood cuts");
   });
+  test("SLIDE-01 three staggered leaves close at both jambs and match cutting and BOQ",()=>{
+    const unit=wardrobeFixture(144.35);
+    const stock={...matById(roleMatId("door",unitA(unit))),id:"slide_fixture_185",rgb:[29,37,159],thk:18.5};
+    S.materials.push(stock);unit.mats={door:stock.id};
+    Object.assign(unit.ov.doors,{sliding:true,sldN:3,sldOv:3});
+    const model=computeAll(),group=model.sldGroups[0];
+    const leaves=frontBounds(model,p=>p.ref?.t==="sld");
+    near(leaves.length,3); near(leaves[0].x0,group.x0); near(leaves[2].x1,group.x1);
+    near(leaves[0].x1-leaves[1].x0,3); near(leaves[1].x1-leaves[2].x0,3);
+    const workshopRows=workshop(model,{blanksOnly:true}).list.filter(row=>row.boards.some(p=>p.ref?.t==="sld"));
+    near(quantity(workshopRows),3); near(model.hw.acc.slideKit,3);
+    near(simpleCutting(workshopRows).total,3);
+    V3.changed();
+    const mesh=V3.arScene({open:false})?.groups.find(group=>group.rgb.join(",")===stock.rgb.join(","));
+    assert(mesh,"missing closed sliding meshes");
+    const meshX=mesh.pos.filter((_,index)=>index%3===0);
+    near(Math.max(...meshX)-Math.min(...meshX),group.x1-group.x0);
+    const parts=model.parts.filter(p=>p.ref?.t==="sld"&&p.mat==="door");
+    for(const part of parts){
+      const legacy=model.cut.find(row=>row.name===part.name);
+      const row=workshopRows.find(row=>row.boards.some(face=>face.ref.k===part.ref.k));
+      near(legacy.W,part.w);near(legacy.thk,stock.thk);near(row.thk,stock.thk);
+      assert([row.L,row.W].some(size=>Math.abs(size-part.w)<.001),"workshop leaf width differs from geometry");
+      const [section]=betaSlicePart(part,"z",part.z+part.h/2).polys;
+      near(Math.min(...section.map(([x])=>x)),part.x);
+      near(Math.max(...section.map(([x])=>x)),part.x+part.w);
+    }
+  });
+  test("SLIDE-02 a same-track overlap is a blocking error on its own unit",()=>{
+    const unit=wardrobeFixture(145);
+    Object.assign(unit.ov.doors,{sliding:true,sldN:3,sldOv:3,sldTr:["f","f","b"]});
+    S.units.push(newUnit(100));
+    const model=computeAll();
+    assert(model.issues.some(issue=>issue.lvl==="err"&&issue.ui===0&&issue.txt.includes("نفس المجرى")),"same-track collision missed");
+    assert(preCheck().some(issue=>issue.lvl==="err"&&issue.ui===0&&issue.txt.includes("نفس المجرى")),"cutting preflight missed the collision");
+    assert(!expGuard(false),"cutting export accepted overlapping leaves");
+    unit.ov.doors.sldTr=["f","b","f"];
+    assert(!computeAll().issues.some(issue=>issue.txt.includes("نفس المجرى")),"valid tracks flagged");
+  });
+  test("SLIDE-03 an overlap larger than the opening blocks fabrication",()=>{
+    const unit=wardrobeFixture(100);
+    Object.assign(unit.ov.doors,{sliding:true,sldN:3,sldOv:100});
+    const model=computeAll();
+    assert(model.issues.some(issue=>issue.lvl==="err"&&issue.ui===0&&issue.txt.includes("عرض فتحة الجرار")),"invalid overlap accepted");
+    near(frontBounds(model,p=>p.ref?.t==="sld").length,0);
+    near(model.hw.acc?.slideKit??0,0);
+  });
   test("FRONT-02 sliding aluminum supplier row uses the closed leaf envelope",()=>{
     const unit=wardrobeFixture();
     Object.assign(unit.ov.doors,{style:"alu",sliding:true,sldN:2});
