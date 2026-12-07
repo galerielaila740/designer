@@ -2,6 +2,11 @@
 
 This is the development history, not a production approval log.
 
+## Sliding wardrobe leaf layout
+
+- Distribute sliding leaves across the clear span before rounding their ends to 0.1 mm. Flat sliding fronts use the same finished dimensions and material in the model, workshop and legacy cut list.
+- Report same-track overlaps and infeasible openings as fabrication errors.
+
 ## Phase 4 — simple cutting list
 
 - The cutting tab defaults to grouped rectangular blanks and retains the existing advanced sheet, label and export workflow.
