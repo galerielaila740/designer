@@ -1,0 +1,138 @@
+{
+  "id": "L-wardrobe-pilot-01",
+  "status": "reference-only-not-production-approved",
+  "units": "mm",
+  "source": "8-page factory drawing, anonymized; pages numbered 1–8",
+  "wardrobe": {
+    "A": {
+      "length": 2700,
+      "depth": 600,
+      "segments": [
+        860,
+        1840
+      ],
+      "nominalDoorWidths": [
+        460,
+        460,
+        460,
+        460,
+        460
+      ],
+      "blindReturn": 400
+    },
+    "B": {
+      "length": 3700,
+      "depth": 400,
+      "segments": [
+        380,
+        1520,
+        800,
+        1000
+      ],
+      "blindReturn": 600
+    },
+    "height": 2500,
+    "plinth": 100,
+    "nominalLowerFrontHeight": 1973,
+    "nominalUpperFrontHeight": 427,
+    "finish": "12904 SD",
+    "glass": "amber tinted",
+    "frame": "black aluminum",
+    "lighting": true
+  },
+  "checks": [
+    {
+      "page": 3,
+      "description": "shared body clear spans",
+      "expected": [
+        893,
+        893
+      ]
+    },
+    {
+      "page": 5,
+      "description": "TV upper clear spans",
+      "expected": [
+        733,
+        733
+      ]
+    },
+    {
+      "page": 5,
+      "description": "shelf cabinet clear width",
+      "expected": 764
+    },
+    {
+      "page": 3,
+      "description": "five drawer nominal vertical divisions",
+      "expected": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "page": 3,
+      "description": "accessory drawer nominal division",
+      "expected": 130
+    },
+    {
+      "page": 5,
+      "description": "shelf clear heights",
+      "expected": [
+        309.3,
+        309.3,
+        309.3,
+        309.3,
+        309.3,
+        309.5
+      ]
+    },
+    {
+      "page": 7,
+      "description": "bench clear spans",
+      "expected": [
+        473,
+        473
+      ]
+    },
+    {
+      "page": 7,
+      "description": "shoe shelf clear height",
+      "expected": 186.6
+    }
+  ],
+  "shoe": {
+    "height": 1500,
+    "legs": [
+      800,
+      1030
+    ],
+    "depth": 400
+  },
+  "bench": {
+    "width": 1000,
+    "height": 550,
+    "depth": 400
+  },
+  "assumptions": {
+    "carcassThickness": 18,
+    "sharedPartitions": true,
+    "body1840": "one carcass with two end sides and one partition; verify joinery against original",
+    "body1520": "two equal spans with three vertical panels; upper compartment only",
+    "body800": "two end sides"
+  },
+  "unresolved": [
+    "actual selected material thickness",
+    "back thickness and groove position",
+    "top/bottom and shelf depths",
+    "edge tape by edge and raw versus finished dimensions",
+    "corner panel topology",
+    "drawer hardware and aluminum/glass supplier deductions",
+    "exact shoe/bench joinery",
+    "whether nominal front heights include gaps"
+  ],
+  "privacy": "No customer name or original drawing uploaded."
+}

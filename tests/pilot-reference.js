@@ -1,0 +1,12 @@
+"use strict";
+const assert=require("node:assert/strict");
+const f=require("../fixtures/l-wardrobe-pilot-01.json");
+const t=f.assumptions.carcassThickness;
+assert.equal(f.wardrobe.A.segments.reduce((a,b)=>a+b,0),2700);
+assert.equal(f.wardrobe.B.segments.reduce((a,b)=>a+b,0),3700);
+assert.equal((1840-3*t)/2,893);
+assert.equal((1520-3*t)/2,733);
+assert.equal(800-2*t,764);
+assert.equal((1000-3*t)/2,473);
+assert.equal(f.wardrobe.plinth+f.wardrobe.nominalLowerFrontHeight+f.wardrobe.nominalUpperFrontHeight,f.wardrobe.height);
+console.log("7 independent reference arithmetic checks passed; application not tested");
