@@ -70,3 +70,17 @@ Chromium 156.0.8078.79, Playwright 1.62.0, Node 24.22.3. Result: **101 browser c
 | Family smoke | Ran `computeAll` and workshop-based pricing for all 17 ITEM_T entries, all base/wall/tall kitchen menu entries, straight, corner L/diagonal, open/free, floating, filler/gap, desk/vanity/dresser/console, folding, buffet and TV examples. Also ran every FURN_T room furniture entry, including display-only objects. Six configurations emitted blocking model issues, listed in KNOWN_ISSUES.md. |
 
 NOT RUN: full GUI edit/undo/mobile and file-picker workflows, multi-unit U/rotated plan parity, printed PDF/DXF content comparison, independent hardware/drilling, nesting and machine validation, supplier reference jobs and physical fabrication. The tests compare normal calculations and selected output routes. They do not establish production tolerances or exhaustive option coverage.
+
+## Factory-pilot regression run
+
+Run `python tests/phase1.py --focused`, then `python tests/phase1.py`. The focused run passed 31 cases. The complete run passed 113 cases including all 82 existing family smoke cases, with no uncaught page errors. The full run reported six intentional part-level fabrication holds across the slope, round-end and table fixtures.
+
+| Fixture | Verified values and behavior |
+|---|---|
+| Folding desk | One 1064 × 50 × 18 mm finished wall fixing sits against the 6 mm back. Its 1 mm edge band on four edges gives a 1062 × 48 mm blank. Both cutting lists agree on finished dimensions, thickness and quantity. |
+| TV and laundry shelves | Two 1800 × 300 × 18 mm TV shelf boards and two 640 × 624 × 18 mm laundry shelf boards represent the modeled 36 mm stacks. Counts and finished dimensions agree in both cutting lists. |
+| Flat hinged wardrobe and drawer fronts | Two 2200 × 498.5 mm door fronts and three 420 × 231.3 mm drawer fronts. Four 1 mm bands deduct 2 mm from each blank axis. Vertical door grain and horizontal drawer front grain remain aligned with the selected stock direction during nesting. A sheet too short along the required grain blocks export even if the preview proposes a join. The mixed-stock fixture measured 18.5 and 16 mm respectively in the closed WebGL meshes and both lists. |
+| Grooved wood drawers | Three 429 × 417 × 3 mm bottom blanks match the 3D parts and both lists. Both lists also agree on six side panels and six front/back box panels. The tested bottom extends 7.5 mm into the sides. The export guard rejects a groove as deep as the side thickness. |
+| Aluminum doors and banded corners | Eight aluminum frame members appear in the two-door preview. No wood door rows are generated for them, and production export is blocked. The 1000 × 1000 mm L top and 900 × 900 mm diagonal top match the closed WebGL vertices and the undeducted workshop contours. Unverified band deductions on their contours block export. |
+
+All stock measurements above are from synthetic fixtures. Physical measurements and signed hardware, profile and machining specifications were unavailable.

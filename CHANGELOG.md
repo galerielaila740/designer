@@ -40,3 +40,10 @@ Branch `phase1-geometry-materials` starts at engineering-beta `93c199d`. The app
 - Infeasible pinned zones and excluded invalid parts now enter model diagnostics. Live workshop file, label, report, pack, glass-order and sheet entry points check before output. CSV and CNC handlers rebuild workshop data. Multi-room workshop checks restore the selected room. Production work-order actions have a current-design check. Historical documents and downstream file contents still require independent inspection.
 
 Run `python tests/phase1.py` with Python Playwright and Chromium. The runner uses a fresh browser profile and serves repository files through intercepted local requests. See TEST_CASES.md for observed measurements and KNOWN_ISSUES.md for the six family fixtures with outstanding model errors.
+
+## Phase 1 — factory-pilot cut checks
+
+- The folding-desk wall fixing uses carcass stock and sits against the inside face of the back. TV and laundry shelf models emit two stock-thickness boards and two cuts per shelf. The grooved drawer bottom includes its full blank in closed geometry and in both cutting lists.
+- Matching legacy flat-front rows on straight units now carry the material, finished dimensions and thickness of the workshop face. Grain-constrained nesting uses the catalog sheet axis. Oversized automatic joins, nonpositive cut sizes and unverified deductions on shaped edges block production export.
+- The sloped roof, curved plinth and solid-section wooden table legs retain their preview geometry and are held out of sheet cutting pending fabrication details. Aluminum door export is held pending supplier profile, joint and glass-deduction specifications.
+- The existing runner supports `--focused` before the complete family suite. See TEST_CASES.md for the measured fixtures and KNOWN_ISSUES.md for the production holds.

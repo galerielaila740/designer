@@ -1,5 +1,5 @@
 // Evaluated inside the real app in a fresh browser context.
-() => {
+(focused = false) => {
   const results = [];
   const original=JSON.stringify(projectState());
   function assert(condition, message) {
@@ -255,6 +255,175 @@
     S.rooms.pop();
   });
   applyProjectState(JSON.parse(original));
+  test("pilot folding-desk fixing and back use separate stock", () => {
+    const unit=Object.assign(newDeskUnit(),{mode:"fold"});
+    S.units=[unit];
+    const model=computeAll();
+    const rail=model.parts.find(p=>p.name.startsWith("مرابط الحيطة"));
+    const back=model.parts.find(p=>p.name.startsWith("ظهر المكتب"));
+    near(back.d,.6); near(rail.d,1.8); near(rail.y,back.y+back.d);
+    const row=workshop(model).list.find(r=>r.boards.includes(rail));
+    near(row.qty,1); near(row.thk,18); near(row.L,106.4); near(row.W,5);
+    near(row.cutL,106.2); near(row.cutW,4.8);
+    const cut=model.cut.find(p=>p.name===rail.name);
+    near(cut.qty,1); near(cut.L,row.L); near(cut.W,row.W); near(cut.thk,row.thk);
+    assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
+  });
+  for(const [label,create,name,length,width] of [
+    ["TV",()=>{const unit=newItem("clad");unit.it={...unit.it,tv:true};return unit;},"رف تحت الشاشة",180,30],
+    ["laundry",()=>newItem("laundry"),"رف شايل النشافة",64,62.4]
+  ]){
+    test(`pilot ${label} shelf is cut as two physical boards`, () => {
+      S.units=[create()];
+      const model=computeAll();
+      const parts=model.parts.filter(p=>p.name.startsWith(name+" — "));
+      near(parts.length,2); near(parts[0].h,1.8); near(parts[1].h,1.8);
+      near(parts[0].z+parts[0].h,parts[1].z);
+      const row=workshop(model).list.find(r=>r.boards.includes(parts[0]));
+      assert(row.boards.includes(parts[1]),"missing second shelf board");
+      near(row.qty,2); near(row.thk,18); near(row.L,length); near(row.W,width);
+      const cut=model.cut.find(p=>p.name===parts[0].name);
+      near(cut.qty,2); near(cut.thk,row.thk);
+      near(Math.max(cut.L,cut.W),row.L); near(Math.min(cut.L,cut.W),row.W);
+      assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
+    });
+  }
+  for(const [type,name,count] of [["slope","سقف مايل",1],["roundEnd","وزرة مدوّرة",1],["table","رجل خشب",4]]){
+    test(`pilot ${type} keeps unsupported stock out of sheet cuts`, () => {
+      S.units=[newItem(type)];
+      const model=computeAll(),parts=model.parts.filter(p=>p.name.startsWith(name+" — "));
+      near(parts.length,count);
+      assert(parts.every(p=>p.noBoard&&p.productionHold),"missing production hold");
+      near(model.issues.filter(i=>i.lvl==="err"&&i.txt.startsWith(name+" — ")).length,count);
+      assert(!model.cut.some(p=>p.name.startsWith(name)),"unsupported legacy cut");
+      assert(!workshop(model).list.some(r=>r.name.startsWith(name)),"unsupported workshop cut");
+      assert(!expGuard(false),"unsupported stock exported");
+    });
+  }
+  test("pilot hinged wardrobe and drawer fronts preserve grain and edge deductions", () => {
+    const unit=newUnit(100);
+    S.units=[unit];
+    const material=matById(roleMatId("door",unitA(unit)));
+    const originalStock={grain:material.grain,grainDir:material.grainDir,sheetW:material.sheetW,sheetH:material.sheetH};
+    Object.assign(material,{grain:true,grainDir:"W",sheetW:122,sheetH:244});
+    try {
+      const model=computeAll(),ws=workshop(model);
+      assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
+      for(const {name,qty,length,width,grain,world} of [
+        {name:"ضلفة",qty:2,length:220,width:49.85,grain:"B",world:"z"},
+        {name:"وش درج",qty:3,length:42,width:23.13,grain:"A",world:"x"}
+      ]){
+        const row=ws.list.find(r=>r.name===name);
+        assert(row,"missing workshop row for "+name);
+        near(row.qty,qty); near(row.L,length); near(row.W,width); near(row.thk,18);
+        assert(row.mat.id===material.id&&row.gAx===grain,"wrong stock or grain");
+        assert(row.boards.every(b=>grainWorld(b)===world),"wrong model grain orientation");
+        assert(row.edges.every(edge=>edge===1),"expected four banded edges");
+        near(row.cutL,length-.2); near(row.cutW,width-.2);
+        const placements=ws.nest.flatMap(sheet=>sheet.items).filter(item=>item.gp===row);
+        near(placements.length,qty);
+        assert(placements.every(item=>item.rot&&!item.over),"grain across sheet width lost during nesting");
+      }
+      Object.assign(material,{sheetW:244,sheetH:122});
+      assert(preCheck().some(i=>i.lvl==="err"&&i.txt.includes("الوصلة المقترحة")),"auto-split grained door accepted");
+      assert(!expGuard(false),"grained door exported as joined pieces");
+    } finally {Object.assign(material,originalStock);}
+  });
+  test("pilot grooved drawer bottom geometry includes the full blank", () => {
+    const unit=newUnit(60),section=unit.sections[0];
+    unit.sections=[section]; section.hasDoor=false; section.zones=[newZone("drawer")];
+    S.units=[unit];
+    const model=computeAll(),ws=workshop(model);
+    const bottom=ws.list.find(r=>r.name==="قاع صندوق");
+    near(bottom.qty,3); near(bottom.thk,3); near(bottom.L,42.9); near(bottom.W,41.7);
+    near(bottom.cutL,bottom.L); near(bottom.cutW,bottom.W);
+    const cuts=model.cut.filter(row=>row.name.startsWith("قاع صندوق"));
+    near(cuts.reduce((qty,row)=>qty+row.qty,0),3);
+    for(const cut of cuts){near(cut.L,bottom.L);near(cut.W,bottom.W);near(cut.thk,bottom.thk);}
+    for(const name of ["جنب صندوق","صدر/ضهر صندوق"]){
+      const row=ws.list.find(r=>r.name===name);
+      near(row.qty,6); near(row.thk,18);
+      const legacy=model.cut.filter(cut=>cut.name.startsWith(name+" — "));
+      near(legacy.reduce((qty,cut)=>qty+cut.qty,0),row.qty);
+      for(const cut of legacy){near(cut.L,row.L);near(cut.W,row.W);near(cut.thk,row.thk);}
+    }
+    for(const part of bottom.boards){
+      near(part.d,bottom.L); near(part.w,bottom.W); near(part.h,.3);
+      const sides=model.parts.filter(p=>p.dBox&&p.anim?.id===part.anim?.id&&p.name.startsWith("جنب صندوق"));
+      near(sides.length,2); near(sides[0].x+sides[0].w-part.x,.75);
+    }
+    S.drawerDef={...S.drawerDef,grooveD:18};
+    assert(!expGuard(false),"through groove accepted");
+    applyProjectState(JSON.parse(original));
+  });
+  test("pilot mixed-thickness front cuts agree with closed WebGL vertices", () => {
+    const unit=newUnit(100);
+    const stock=matById(roleMatId("door",unitA(unit)));
+    const doors={...stock,id:"pilot_door_185",rgb:[17,77,127],thk:18.5};
+    const drawers={...stock,id:"pilot_drawer_16",rgb:[127,77,17],thk:16};
+    S.materials.push(doors,drawers);
+    unit.mats={door:doors.id,dfront:drawers.id,dfrontIn:drawers.id}; S.units=[unit];
+    const model=computeAll(),ws=workshop(model);
+    V3.changed();
+    const scene=V3.arScene({open:false});
+    for(const [material,quantity,span,axis] of [[doors,2,220,1],[drawers,3,42,0]]){
+      const row=ws.list.find(r=>r.mat.id===material.id);
+      near(row.qty,quantity); near(row.thk,material.thk);
+      const legacy=model.cut.filter(r=>r.name.startsWith(row.name+" — "));
+      near(legacy.reduce((sum,r)=>sum+r.qty,0),quantity);
+      for(const cut of legacy){
+        near(cut.L,row.L); near(cut.W,row.W); near(cut.thk,row.thk);
+        assert(cut.matKey==="mat:"+material.id,"legacy material differs from workshop");
+      }
+      const mesh=scene?.groups.find(group=>group.rgb.join(",")===material.rgb.join(","));
+      assert(mesh,"missing closed face mesh");
+      const extent=axis=>{
+        const values=mesh.pos.filter((_,index)=>index%3===axis);
+        return Math.max(...values)-Math.min(...values);
+      };
+      near(extent(2),row.thk/10); near(extent(axis),span);
+    }
+    assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
+    applyProjectState(JSON.parse(original));
+  });
+  test("pilot aluminum door stays outside sheet cuts and blocks production output", () => {
+    const unit=newUnit(100);
+    unit.ov={...unit.ov,doors:{style:"alu"}}; S.units=[unit];
+    const model=computeAll();
+    near(model.parts.filter(p=>p.mat==="alu"&&p.anim?.kind==="door").length,8);
+    near(model.issues.filter(i=>i.lvl==="err"&&i.txt.includes("قطاع الألومنيوم")).length,2);
+    assert(!workshop(model).list.some(r=>r.name==="ضلفة"),"aluminum listed as sheet stock");
+    assert(!expGuard(false),"unapproved profile or glass deduction exported");
+  });
+  for(const [name,create,span] of [["L",newCorner,100],["diagonal",newCornerDiag,90]]){
+    test(`pilot ${name} corner preserves its finished contour and blocks unverified band deductions`, () => {
+      const unit=create();
+      const stock=matById(roleMatId("ceil",unitA(unit)));
+      const top={...stock,id:"pilot_corner_"+name,rgb:[81,174,39]};
+      S.materials.push(top); unit.mats={ceil:top.id}; S.units=[unit];
+      const model=computeAll(),row=workshop(model).list.find(r=>r.mat.id===top.id);
+      near(row.qty,1); near(row.L,span); near(row.W,span); near(row.thk,18);
+      const part=row.boards[0];
+      near(part.h,1.8); near(part.w,span); near(part.d,span);
+      assert(row.poly.length===part.shape.pts.length,"corner contour lost");
+      V3.changed();
+      const mesh=V3.arScene({open:false})?.groups.find(group=>group.rgb.join(",")===top.rgb.join(","));
+      assert(mesh,"missing closed corner top mesh");
+      const actual=new Set(),expected=new Set();
+      const key=(x,y,z)=>[x,y,z].map(n=>n.toFixed(2)).join(",");
+      for(let i=0;i<mesh.pos.length;i+=3)actual.add(key(mesh.pos[i],-mesh.pos[i+2],mesh.pos[i+1]));
+      for(const [x,y] of row.poly){
+        expected.add(key(part.x+x,part.y+y,part.z));
+        expected.add(key(part.x+x,part.y+y,part.z+part.h));
+      }
+      near(actual.size,expected.size);
+      assert([...expected].every(vertex=>actual.has(vertex)),"closed mesh and cut contour differ");
+      assert(preCheck().some(i=>i.lvl==="err"&&i.txt.includes("القطعة المشكلة")),"unverified contour offset allowed");
+      assert(!expGuard(false),"corner exported with scaled contour");
+    });
+  }
+  applyProjectState(JSON.parse(original));
+  if(focused)return results;
   const review=[];
   const families={
     straight:()=>newUnit(100),cornerL:newCorner, diagonal:newCornerDiag,

@@ -1,11 +1,15 @@
 """Run from any directory with Python Playwright and Chromium installed."""
 import os
+from argparse import ArgumentParser
 from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 origin = "http://localhost/"
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("--focused", action="store_true", help="skip the family smoke cases")
+args = parser.parse_args()
 
 def serve(route):
     url = route.request.url
@@ -26,7 +30,7 @@ with sync_playwright() as playwright:
     page.route("**/*", serve)
     page.goto(origin + "index.html")
     page.wait_for_function("typeof V3 === 'object' && typeof HIST === 'object'")
-    results = page.evaluate((root / "tests/phase1.js").read_text())
+    results = page.evaluate((root / "tests/phase1.js").read_text(encoding="utf-8"), args.focused)
     for result in results:
         print(result)
     for error in errors:
