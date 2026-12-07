@@ -386,6 +386,37 @@
     assert(!model.issues.length,model.issues.map(i=>i.txt).join(" / "));
     applyProjectState(JSON.parse(original));
   });
+  test("factory mixed leaf gap layout preserves wood gaps and external clearances", () => {
+    const unit=newUnit(120);
+    unit.ov={...unit.ov,doors:{style:"flat",gap:.3,mount:"overlay"}};
+    unit.sections[0].leaves=3; unit.sections[0].leafStyles=["flat","flat","alu"];
+    unit.sections[1].leafStyles=["flat"];
+    const left=aluSectionLayout(unit,0,3,.3,.2,.1,.1,false);
+    const right=aluSectionLayout(unit,1,1,.3,.2,.1,.1,false);
+    near(left.gaps[0],.3); near(left.gaps[1],.5);
+    near(left.offset(2),.8); near(left.total,.8);
+    near(left.extraRight+right.extraLeft+.2,.5);
+    near(left.left,.1); near(right.right,.1);
+  });
+  test("factory aluminum and wood main fronts match the complete supplier order", () => {
+    const unit=newUnit(120);
+    unit.ov={...unit.ov,doors:{style:"flat",gap:.3,mount:"overlay"}};
+    unit.sections=[Object.assign(newSection(),{leaves:2,leafStyles:["alu","flat"],zones:[newZone("shelves")]})];
+    S.units=[unit];
+    const model=computeAll(),groups=new Map();
+    for(const p of model.parts){
+      if(p.anim?.kind!=="door"||!["alu","door","glass"].includes(p.mat)||p.fin)continue;
+      const g=groups.get(p.anim.id)||{min:Infinity,max:-Infinity};
+      g.min=Math.min(g.min,p.x);g.max=Math.max(g.max,p.x+p.w);groups.set(p.anim.id,g);
+    }
+    const spans=[...groups.values()].sort((a,b)=>a.min-b.min);
+    near(spans.length,2); near(spans[1].min-spans[0].max,.5);
+    const order=glassOrder(model);
+    near(order.alu.reduce((n,r)=>n+r.qty,0),1);
+    near(order.alu[0].W,spans[0].max-spans[0].min);
+    near(order.glass.length,0);
+    assert(workshop(model).list.some(r=>r.name==="ضلفة"),"adjacent wood door omitted");
+  });
   test("pilot aluminum door is ordered complete and stays outside sheet cuts", () => {
     const unit=newUnit(100);
     unit.ov={...unit.ov,doors:{style:"alu"}}; S.units=[unit];
