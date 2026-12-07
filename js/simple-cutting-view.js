@@ -23,9 +23,11 @@ function installSimpleCuttingView(){
  if(typeof renderCutTab0!=="function"||typeof simpleCutting!=="function")return;
  const tab=document.getElementById("tabCut"), body=document.getElementById("cutBody"), mats=document.getElementById("cutMats"), nest=document.getElementById("nestHost");
  if(!tab||!body||!mats||!nest)return;
+ if(document.getElementById("simpleCutPanel"))return;
  const advanced=[body.closest(".card"),mats.closest(".card"),nest.closest(".card"),document.getElementById("cutSummary"),document.getElementById("cutExp")].filter(Boolean);
  const saved=advanced.map(e=>e.style.display);
- const toolbar=tab.querySelector(".v3bar"), panel=document.createElement("div");
+ const toolbar=tab.querySelector(".v3bar");if(!toolbar||!mats.closest(".card"))return;
+ const panel=document.createElement("div");
  panel.className="card";panel.id="simpleCutPanel";mats.closest(".card").before(panel);
  const controls=document.createElement("span");controls.style.cssText="display:flex;gap:6px;flex-wrap:wrap";
  controls.innerHTML='<button type="button" id="simpleCutMode" aria-pressed="true">تقطيع بسيط</button><button type="button" id="advancedCutMode" aria-pressed="false">تقطيع متقدم</button><button type="button" id="simpleCutPrint">طباعة قائمة القص</button>';
