@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const {simpleCutting}=require("../js/simple-cutting.js");
+const b=(o={})=>({mat:{id:"mdf",name:"MDF"},thk:18,cutL:220,cutW:58,qty:1,boards:[{name:"side"}],...o});
+let x=simpleCutting([b({qty:2,boards:[{},{}]}),b({qty:2,boards:[{},{}],edges:[1,0,0,0]})]);
+assert.equal(x.rows.length,1);assert.equal(x.total,4);assert.equal(x.rows[0].members.length,2);assert.equal(x.rows[0].length,2200);assert.equal(x.rows[0].width,580);
+assert.equal(simpleCutting([b(),b({thk:19}),b({mat:{id:"other"}})]).rows.length,3);
+assert.equal(simpleCutting([b({cutW:57.9}),b({cutW:57.8})]).rows.length,2);
+assert.equal(simpleCutting([b(),b({cutL:58,cutW:220})]).rows.length,2);
+assert.equal(simpleCutting([b({poly:[[0,0],[1,0],[1,1]]}),b()]).specialTotal,1);
+assert.equal(simpleCutting([b({qty:2}),b({cutW:0}),b({split:2})]).blocked.length,3);
+assert.equal(simpleCutting([b({grain:true,gAx:"A",mat:{id:"mdf",grainDir:"W"}}),b({grain:true,gAx:"B",mat:{id:"mdf",grainDir:"W"}})]).rows.length,2);
+assert.equal(simpleCutting([b({grain:true,gAx:"A"})]).specialTotal,1);
+assert.equal(simpleCutting([b({cutL:220.01}),b()]).rows.length,2);
+assert.equal(simpleCutting([]).total,0);
+console.log("10 simple cutting fixture checks passed");
