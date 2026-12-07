@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict");
+const {offsetOrthogonalContour:f}=require("../js/contour-offset-reference.js");
+const p=[[0,0],[100,0],[100,100],[60,100],[60,40],[0,40]];
+const eq=(a,b)=>assert.deepEqual(a.map(p=>p.map(x=>Math.round(x*1000)/1000)),b);
+eq(f(p,[0,0,0,.1,.1,0]),[[0,0],[100,0],[100,100],[60.1,100],[60.1,39.9],[0,39.9]]);
+eq(f(p,[0,0,0,0,0,0]),p);
+eq(f(p.slice().reverse(),[.1,.1,0,0,0,0]),[[0,39.9],[60.1,39.9],[60.1,100],[100,100],[100,0],[0,0]]);
+assert.throws(()=>f(p,[0,0,0,50,0,0]));
+assert.throws(()=>f([[0,0],[10,0],[8,8],[0,10]],[0,0,0,0]));
+assert.throws(()=>f(p,[0,0,0,0,0,-1]));
+console.log("6 reference checks passed");
