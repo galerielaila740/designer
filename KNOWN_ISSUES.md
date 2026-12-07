@@ -29,3 +29,33 @@ Close only with reproduction, test evidence, commit and verified downstream impa
 - K17 (P0): matById falls back to base MDF on unknown ID; assess manufacturing validation so missing material is not silently approved. syncColorMats may reset unavailable thickness; preserve historical job intent and flag conflicts.
 - K18 (P1): pieceFrame derives thickness axis from smallest extent unless pc override; test narrow/irregular boards, explicit axis and downstream machining.
 - Existing library's single-thickness records are intentional, not a bug requiring multi-thickness arrays. Actual server catalog remains unverified.
+
+## Phase 1 audit at 3f6b784
+
+The review followed the material library, catalog and color slots through derived materials, project/distribution/unit/part assignments, geometry construction, late editing and cut aggregation. Code inspected included the straight/corner/open/free, kitchen, desk and item builders in p1, movable room furniture in furnAll, the rendering library in p2, closed part-to-mesh transforms in p3, and plan/island placement in p4. See TEST_CASES.md for executed family coverage.
+
+| Open issue | Evidence and remaining work |
+|---|---|
+| K16, structural construction | The open straight rectangular fixtures pass. Closed doors, runners, inset/overlay clearances, shared/stacked panels, complex corners, sloping/notched and layered assemblies still have construction paths driven by a common thickness. A 25 mm ceiling on the tested closed cabinet correctly blocks output when geometry remains 18 mm. Changing construction mode can move a model outside the verified open-carcass path. Island creation in p4 also reads global thickness. |
+| K16/K18, six smoke fixtures requiring review | Fold desk wall fixing: 6 mm geometry with 18 mm assigned. TV shelf and laundry shelf: 36 mm geometry with 18 mm stock. The sloping roof and curved plinth measure 600 and 80 mm along the inferred board frame. Four 60 mm square table legs are classified as 18 mm sheet stock. These are errors in the generated model or its board classification. Their intended blanks, lamination and purchase rules require review. |
+| K17, historical materials | New saves include the library. Unresolved references block the checked workflow and color slots keep conflicting thicknesses for review. A pre-snapshot job with absent catalog data cannot reconstruct a supplier specification. Recovery of every historical derived base/color record and deliberate reapproval of catalog revisions still need real examples. |
+| K01–K05, dimensions and constraints | Covered column, drawer, zone and free-board failures produce errors. Global and per-builder clamps, unsupported oversized inputs, suppressed optional geometry and overrides after construction still need broader negative tests. Unit collision, grain, hinge sweep and hardware-specific machining are incompletely validated. |
+| K06/K08–K10, dependent outputs | Closed 3D, tab sections, both cut paths and sheet price were reconciled for specific boards. Legacy elevation, room placement, print layouts and drawing DXF use additional calculations. Nest splitting, holes, orientation, all edge permutations and complete hardware/lighting quantities remain open. Archived or manually edited work orders are snapshots and need independent revision checks. |
+| K11/K15, factory evidence | The conflicting bottom-depth rules, groove reference, hardware specifications and production tolerances remain unresolved. No supplier catalog, signed reference drawing, machine test or supervised sample was supplied. |
+
+The six smoke cases above completed calculation and pricing. Their blocking issues are expected review output from the current suite. A smoke pass measures execution and finite results, not construction accuracy.
+
+## Factory-pilot follow-up
+
+The folding-desk rail and two layered shelves now use matching drawing and sheet thicknesses. Six of the original nine parts are still held for fabrication. Their inaccurate sheet rows have been removed from both cut paths.
+
+| Configuration | Production status |
+|---|---|
+| Straight open wardrobes and tested flat hinged wardrobes | Software verification covers the tested openings, finished wood fronts, configured material, edge deductions, grain and quantities. Obtain technical-office approval for cabinet depth, back construction and hinge hardware per job. Mixed-thickness closed/stacked structural joinery stays outside this coverage. |
+| Wood drawers with the tested grooved bottom | Software verification covers the full bottom blank, its engagement in the box and the tested drawer fronts. Runner fit, drill patterns and loading still require the approved hardware specification. |
+| Aluminum hinged doors | Export blocked. The preview has generic frame and glazing inputs. Supplier profile, joints, glass deductions and hardware remain pending. |
+| L and diagonal corners | The tested finished floor contours and workshop blank envelopes agree. Export is blocked when band deductions would scale the polygon because there is no approved edge-by-edge contour offset. Rotated placement, corner joints and machining still need reference jobs. |
+| Sloped roof, curved plinth and four solid-section wooden table legs | Preview only for the held parts. The roof needs its section and end bevel cuts. The curved plinth needs its construction and stock specification. The 60 × 60 mm table legs need approved solid stock or a built-up specification. |
+| Folding desk, TV shelf and laundry shelf | The listed board geometry and quantities pass software checks. Wall fixing and the layered shelves still need confirmation of fastening, lamination, edge treatment and any load rating for fabrication. |
+
+Supplier stock measurements, machine validation and a supervised sample build remain outstanding. The listed dimensions use the synthetic catalog or the app's existing stock settings.
