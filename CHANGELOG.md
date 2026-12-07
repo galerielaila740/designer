@@ -2,6 +2,12 @@
 
 This is the development history, not a production approval log.
 
+## Phase 4 — simple cutting list
+
+- The cutting tab defaults to grouped rectangular blanks and retains the existing advanced sheet, label and export workflow.
+- Workshop grouping preserves distinct default edge treatments for equal finished dimensions. Saved group overrides remain a fallback. The simple list groups by validated raw dimensions and keeps finishing details and part provenance.
+- The guarded print report includes project and part details. The simple preview shows geometry issues and holds for shaped and split pieces.
+
 ## Phase 3 — wardrobe depth, blakar and aluminum supplier orders
 
 - Wardrobe carcass boards use nominal depth less 20 mm at the front. The existing rear datum and blakar assembly options are retained. Straight elevations show the nominal and board depths in millimetres.

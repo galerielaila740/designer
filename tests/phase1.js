@@ -622,6 +622,57 @@
     for(const leaf of leaves)assert(rows.some(row=>Math.abs(row.W-(leaf.x1-leaf.x0))<.011&&
       Math.abs(row.H-(leaf.z1-leaf.z0))<.011),"finished sliding leaf missing from supplier order");
   });
+  test("CUT-01 matching workshop sizes retain distinct default band treatments",()=>{
+    const part={name:"رف",mat:"shelf",x:0,y:0,z:0,w:58,d:50,h:1.6,mid:thin};
+    const straight=wardrobeFixture();
+    S.units=[straight,{...straight,open:true}];
+    S.edgeOv={};
+    S.band={...S.band,thk:1,deduct:true};
+    S.wsx={...S.wsx,edgeRules:{shelf:["front"],open:["front","back"]}};
+    const model={parts:[{...part,ui:0},{...part,ui:1}],faces:[],furnParts:[]};
+    const rows=workshop(model).list;
+    near(rows.length,2);
+    assert(rows[0].edges.join()!==rows[1].edges.join(),"band treatments collapsed");
+    const result=simpleCutting(rows);
+    near(result.total,2);
+    near(result.rows[0].length,580);near(result.rows[0].width,499);
+    near(result.rows[1].length,580);near(result.rows[1].width,498);
+    S.edgeOv[rows[0].legacyKey]=[1,0,0,0];
+    near(simpleCutting(workshop(model).list).rows.length,1);
+  });
+  test("CUT-02 default simple mode keeps export data and prints project provenance after reopen",()=>{
+    const unit=wardrobeFixture(50);
+    unit.ov.dims.h=200;
+    unit.sections[0].hasDoor=false;
+    $("projName").value="Synthetic cutting job";
+    document.querySelector('[data-tab="cut"]').click();
+    assert($("simpleCutMode").getAttribute("aria-pressed")==="true","simple mode missing");
+    const before=JSON.stringify(projectState());
+    const total=$('simpleCutPanel').querySelector('p b').textContent;
+    $('advancedCutMode').click();
+    assert($("nestHost").closest(".card").style.display!=="none"&&WS.nest.length,"advanced nesting missing");
+    const originalNest=nestSheets;
+    try{
+      nestSheets=()=>{throw new Error("simple view called nesting");};
+      $('simpleCutMode').click();
+    }finally{nestSheets=originalNest;}
+    assert(JSON.stringify(projectState())===before,"mode switch changed project state");
+    assert(applyProjectState(JSON.parse(before)),"saved project could not reopen");
+    let report="";
+    const originalReport=openReport;
+    try{
+      openReport=html=>{report=html;};
+      $('simpleCutPrint').click();
+      assert(report.includes(total)&&report.includes("Synthetic cutting job")&&report.includes("وحدة 1"),"print lost totals or provenance");
+      assert(!report.includes("<svg")&&!report.includes("<details"),"print includes diagrams or collapsed details");
+      report="";
+      S.units[0].ov.dims.d=0;
+      $('simpleCutPrint').click();
+      assert(!report,"invalid model opened a report");
+      refreshCutTab();
+      assert($('simpleCutPanel').textContent.includes("20 مم"),"invalid model missing from simple preview");
+    }finally{openReport=originalReport;}
+  });
   applyProjectState(JSON.parse(original));
   if(focused)return results;
   const review=[];
