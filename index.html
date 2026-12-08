@@ -418,6 +418,25 @@
 .mwc i{font-style:normal;color:var(--muted,#8A9199)}
 .mwSw{width:15px;height:15px;border-radius:3px;border:1px solid var(--steel);display:inline-block;position:relative;cursor:pointer;flex:none}
 .mwSw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.dmx{border-collapse:collapse;width:100%;margin-top:6px;font-size:12px}
+.dmx th{font-weight:600;padding:3px 4px;text-align:center;white-space:nowrap;color:var(--mute)}
+.dmx td{padding:2px 3px;text-align:center;border-top:1px solid var(--steel)}
+.dmx td.rl{text-align:right;white-space:nowrap;font-weight:600}
+.dmx select{max-width:160px;font-size:11px;padding:2px}
+.dmxSw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--steel);vertical-align:middle;margin-left:4px}
+.dmxC{min-width:34px;height:26px;border-radius:6px;border:1px solid var(--steel);background:transparent;cursor:pointer;padding:0 6px;font-size:11px;color:inherit}
+.dmxC .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.35);vertical-align:middle;opacity:.22}
+.dmxC.on{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}
+.dmxC.on .dot{opacity:1}
+.dmxC.via{border-style:dashed}
+.dmxC.via .dot{opacity:.6}
+.dTpl{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dTpl button{font-size:11px;padding:3px 8px}
+#brushBar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9500;background:var(--panel);border:1px solid var(--brass);border-radius:22px;padding:6px 10px;display:flex;gap:6px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45);flex-wrap:wrap;max-width:96vw}
+#brushBar button{font-size:12px;padding:4px 9px;border-radius:14px;border:1px solid var(--steel);background:transparent;color:inherit;cursor:pointer}
+#brushBar button.on{border-color:var(--brass);background:rgba(201,162,122,.2)}
+#brushBar .bsw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:4px;vertical-align:middle;border:1px solid rgba(0,0,0,.35)}
+body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:crosshair !important}
 </style>
 </head>
 <body>
@@ -883,7 +902,7 @@
         <div class="kb">
           <div class="ssub" style="color:var(--brass)">ألوان المشروع (زي أمر التشغيل: الخامة ← الكارتيلة ← الكود)</div>
           <div id="pcolList"></div>
-          <div class="ssub" style="margin-top:14px;color:var(--brass)">🧩 توزيع الخامات <span class="hint">— كل توزيع = كل جزء على أنهي لون. الأول ⭐ هو الافتراضي لأي وحدة جديدة</span></div>
+          <div class="ssub" style="margin-top:14px;color:var(--brass);display:flex;gap:8px;align-items:center;flex-wrap:wrap">🧩 توزيع الخامات <span class="hint" style="flex:1">— دوس على الخانة: كل جزء على أنهي لون. الأول ⭐ هو الافتراضي لأي وحدة جديدة</span><button class="add" id="brushGo" type="button" title="لوّن القطع بالضغط عليها في الواجهة أو الـ3D">🖌 فرشاة الألوان</button></div>
           <div id="distBox"></div>
           <div class="ssub" style="margin-top:14px">📋 الوحدات ← التوزيع <span class="hint">— الأوضة الحالية</span></div>
           <div id="distUnits"></div>
