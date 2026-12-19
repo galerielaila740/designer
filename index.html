@@ -123,6 +123,9 @@
   body.plFull #plBar{position:fixed;top:14px;left:14px;right:14px;z-index:71;background:var(--panel);padding:6px;border-radius:8px}
   #plSvg{width:100%;height:100%;display:block}
   #plHint{position:absolute;bottom:8px;right:10px;left:10px;pointer-events:none;color:var(--mute);font-size:11px;text-align:center}
+  #plCamPv{display:none;position:absolute;bottom:26px;left:10px;width:min(34%,340px);background:#EFECE6;border:1px solid var(--brass);border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5);align-items:center;justify-content:center}
+  #plCamPv.big{width:min(60%,640px)}
+  #plCamPv .note{color:#555}
   #plPanel{margin-top:10px}
   #plPanel .grid{gap:8px}
   .plWarn{color:var(--hintT);font-size:11.5px;margin:3px 0}
@@ -1023,6 +1026,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
         </div>
         <div class="seg">
           <button id="v3Pin" title="ثبّت الزاوية الحالية كلقطة في لوح العميل (بنفس فتح/قفل الضلف)">📌 ثبّت اللقطة</button>
+          <button id="v3Cam" title="كاميرا للرندر من الزاوية اللي قدامك — وتتظبط بعد كده من المسقط (المكان والـ FOV والقص)">🎥 كاميرا من الزاوية دي</button>
           <button id="v3Rnd" title="صور واقعية للعميل: لقطات جاهزة على مقاس الدولاب + اللقطات المتثبّتة">🎬 رندر</button>
           <button id="v3Shots" title="افتح تاب «اللوح» (اللقطات المتثبّتة بتطلع في لوحة المناظير بحروفها)">📐 اللوح</button>
           <button id="v3AR" title="ملف AR: العميل يشوف الدولاب بمقاسه الحقيقي في أوضته (آيفون usdz + أندرويد glb)">📱 شوفه في الأوضة</button>
@@ -1075,6 +1079,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
         </div>
         <div class="seg"><button id="plMeasure" title="قياس المسافة بين نقطتين (بيلزق في أركان وحروف الوحدات والفرش والحيطان)">📏 قياس</button></div>
         <div class="seg"><button class="osnBtn" data-osn="tog" title="سناب زي الأوتوكاد (F3) — كليك يمين أو ▾ لاختيار الأنواع">🧲 سناب</button><button class="osnMenuBtn" data-osn="menu" title="أنواع السناب" style="padding-inline:6px">▾</button></div>
+        <div class="seg"><button id="plCam" title="كاميرا للرندر: دوس مكان الكاميرا، وبعدين النقطة اللي باصة عليها">🎥 كاميرا</button></div>
         <div class="seg"><button id="plMove" title="تحريك بنقطتين زي الأوتوكاد (M): نقطة الأساس ← نقطة الهدف، أو اكتب المسافة وEnter">↔ تحريك</button></div>
         <label class="chk"><input type="checkbox" id="plSnap" checked> مغناطيس</label>
         <select id="plGlue" style="width:auto" title="الوحدة لما تلزق في اللي جنبها (سحب العرض بالمقابض و«املأ للحيطة»)"><option value="ic">اللزق: بخلوص التركيب</option><option value="0">اللزق: على صفر</option></select>
@@ -1086,7 +1091,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
           <button id="plFull" title="ملء الشاشة">⛶</button>
         </div>
       </div>
-      <div id="plHost"><svg id="plSvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="plHint"></div><div id="plSplitter" title="اسحب لتحت/لفوق عشان تكبّر أو تصغّر الرسم — دبل كليك يرجّعه 75٪"><span>⋯</span></div></div>
+      <div id="plHost"><svg id="plSvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="plHint"></div><div id="plCamPv" title="معاينة الكاميرا — دوس تكبّرها أو تصغّرها"></div><div id="plSplitter" title="اسحب لتحت/لفوق عشان تكبّر أو تصغّر الرسم — دبل كليك يرجّعه 75٪"><span>⋯</span></div></div>
       <div id="plPanel"></div>
     </div>
 
