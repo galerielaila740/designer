@@ -296,6 +296,8 @@
   .chip .dot{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.3)}
   .rng{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin-top:3px}
   .rng input[type=range]{width:100%;accent-color:#5B9BD5}
+  .pcG{display:flex;flex-wrap:wrap;gap:5px;align-items:end;margin-top:4px} .pcG>label{flex:1 1 28%;min-width:0} .pcG>label:nth-child(-n+2){flex-basis:44%} .pcG>span:empty{display:none} .pcG>label:has([data-pb=thk],[data-pc$=":thk"]){flex:1 1 18%} .pcG>label:has([data-pb=grain],[data-pc$=":grain"]){flex:1 1 38%} .pcH{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap} .pcH .add,.pcH .hint{white-space:nowrap}
+  .pcG select,.pcG input{width:100%;min-width:0;padding-inline:6px;text-overflow:ellipsis}
   .rowT{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11.5px}
   .sw{position:relative;width:34px;height:18px;border-radius:9px;background:#3D4148;border:none;padding:0;cursor:pointer}
   .sw::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#EAEDF0;transition:.15s}
