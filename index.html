@@ -670,7 +670,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
           <label class="f">العلوي فوق الرخامة<input type="number" data-s="kit.wallGap" step="0.5"></label>
           <label class="f">فوق العلوي والعمود<select data-s="kit.topFill"><option value="none">ولا حاجة</option><option value="cornice">كورنيشة</option><option value="fill">تقفيل لحد السقف</option></select></label>
           <label class="f">ارتفاع الكورنيشة<input type="number" data-s="kit.cornH" step="0.5"></label>
-          <label class="f" title="لو الأوضة مرسوم ليها ارتفاع بيتاخد منها">ارتفاع السقف<input type="number" data-s="kit.ceilH" step="1"></label>
+          <label class="f" title="لو الغرفة مرسوم ليها ارتفاع بيتاخد منها">ارتفاع السقف<input type="number" data-s="kit.ceilH" step="1"></label>
         </div>
         <div class="ssub" style="margin-top:10px">الرخامة</div>
         <div class="grid g4">
@@ -944,7 +944,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
           <div id="pcolList"></div>
           <div class="ssub" style="margin-top:14px;color:var(--brass);display:flex;gap:8px;align-items:center;flex-wrap:wrap">🧩 توزيع الخامات <span class="hint" style="flex:1">— دوس على الخانة: كل جزء على أنهي لون. الأول ⭐ هو الافتراضي لأي وحدة جديدة</span><button class="add" id="brushGo" type="button" title="لوّن القطع بالضغط عليها في الواجهة أو الـ3D">🖌 فرشاة الألوان</button></div>
           <div id="distBox"></div>
-          <div class="ssub" style="margin-top:14px">📋 الوحدات ← التوزيع <span class="hint">— الأوضة الحالية</span></div>
+          <div class="ssub" style="margin-top:14px">📋 الوحدات ← التوزيع <span class="hint">— الغرفة الحالية</span></div>
           <div id="distUnits"></div>
           <div id="paintSideBox"></div>
           <div class="ssub" style="margin-top:12px">اتجاه العرق الافتراضي <span class="hint">— للخامات المعرّقة بس · الجناب والقواطيع رأسي والرفوف والوزرة أفقي دايمًا، وتقدر تغيّر أي قطعة من الحصر</span></div>
@@ -1029,7 +1029,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
           <button id="v3Cam" title="كاميرا للرندر من الزاوية اللي قدامك — وتتظبط بعد كده من المسقط (المكان والـ FOV والقص)">🎥 كاميرا من الزاوية دي</button>
           <button id="v3Rnd" title="صور واقعية للعميل: لقطات جاهزة على مقاس الدولاب + اللقطات المتثبّتة">🎬 رندر</button>
           <button id="v3Shots" title="افتح تاب «اللوح» (اللقطات المتثبّتة بتطلع في لوحة المناظير بحروفها)">📐 اللوح</button>
-          <button id="v3AR" title="ملف AR: العميل يشوف الدولاب بمقاسه الحقيقي في أوضته (آيفون usdz + أندرويد glb)">📱 شوفه في الأوضة</button>
+          <button id="v3AR" title="ملف AR: العميل يشوف الدولاب بمقاسه الحقيقي في غرفته (آيفون usdz + أندرويد glb)">📱 شوفه في الغرفة</button>
           <button id="v3Open">فتح الكل</button>
           <button id="v3Close">قفل الكل</button>
         </div>
@@ -1114,7 +1114,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
 
     <div id="tabCut" style="display:none">
       <div class="v3bar" style="gap:8px">
-        <label class="chk" style="display:none" title="الحصر والتكلفة لكل الأوض مع بعض"><input type="checkbox" id="cutAllRooms"> المشروع كله (كل الأوض)</label>
+        <label class="chk" style="display:none" title="الحصر والتكلفة لكل الغرف مع بعض"><input type="checkbox" id="cutAllRooms"> المشروع كله (كل الغرف)</label>
         <button class="gold" id="btnReport" style="display:none">🖨 تقرير الورشة (PDF)</button>
         <button class="gold" id="btnSheetsC" style="display:none">📐 لوح العميل المعمارية</button>
         <button class="gold" id="btnSheetsW" style="display:none">📐 لوح الورشة المعمارية</button>
