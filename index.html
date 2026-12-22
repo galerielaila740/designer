@@ -25,6 +25,13 @@
   header h1{font-size:15px;margin:0;letter-spacing:.02em}
   header p{margin:2px 0 0;font-size:11px;color:var(--mute)}
   .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .apvBadge{border:1px solid #b98a2e;background:transparent;color:#d9a441;font-weight:700;white-space:nowrap}.apvBadge.yes{border-color:#3f9a5f;background:#1f6b3c;color:#fff}
+  .apvLock aside input,.apvLock aside select,.apvLock aside textarea,.apvLock #qBar input,.apvLock #qBar select,.apvLock #plPanel input,.apvLock #plPanel select,.apvLock #setBody input,.apvLock #setBody select{cursor:not-allowed!important;opacity:.6}
+  #apvDlg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10020;display:flex;align-items:center;justify-content:center}.apBox{background:var(--panel);border:1px solid var(--brass);border-radius:10px;padding:16px;width:min(640px,95vw);max-height:92vh;overflow:auto}
+  .apH{display:flex;justify-content:space-between;align-items:center}.apH h2{margin:0}.apBox h3{margin:14px 0 6px;font-size:14px}.apNow{margin:10px 0;padding:8px 10px;border-radius:7px;border:1px solid #b98a2e;color:#d9a441;font-weight:700}.apNow.yes{border-color:#3f9a5f;background:#1f6b3c;color:#fff}.apNow small{display:block;font-weight:400;margin-top:2px}
+  .apStep{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--steel)}.apStep>i{width:24px;height:24px;border-radius:50%;border:1px solid var(--steel);display:flex;align-items:center;justify-content:center;font-style:normal;flex:none}.apStep.on>i{background:#1f6b3c;border-color:#3f9a5f;color:#fff}.apStep>div{flex:1}.apStep small{display:block;color:var(--mute)}
+  .apV{border:1px solid var(--steel);border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:12.5px}.apVh{display:flex;gap:10px;align-items:center}.apVh span{flex:1;color:var(--mute)}.apR{color:var(--mute);margin:3px 0}.apL{padding:2px 0}.apK{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--steel)}.apV summary{cursor:pointer;margin-top:5px;color:var(--brass)}.apCut{max-height:260px;overflow:auto;margin-top:4px}.apS{font-weight:700;margin-top:5px}.apC{padding:1px 0;font-size:12px}.apNone{color:var(--mute);font-size:12.5px}
+  .apT{display:inline-block;font-size:10.5px;border:1px solid #b98a2e;color:#d9a441;border-radius:9px;padding:0 7px;margin-inline-start:4px;white-space:nowrap}.apT.yes{border-color:#3f9a5f;background:#1f6b3c;color:#fff}.apStep button:disabled{opacity:.35;cursor:not-allowed}
   button{
     font-family:inherit;font-size:12px;cursor:pointer;border-radius:6px;
     padding:7px 12px;border:1px solid var(--steel);
@@ -493,6 +500,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
     <button id="btnSettings" title="إعدادات المصنع: مكتبة الخامات والإكسسوارات والأسعار والخلوصات والمجاري والتخريم وتصاميم الضلف والهوية — بتمشي على كل المشاريع">🏭 المصنع</button>
     <button class="primary" id="btnCsv" style="display:none">تصدير CSV</button>
     <button id="btnCheck" title="يراجع التصميم قبل التصنيع">✅ فحص</button>
+    <button id="apvBadge" class="apvBadge">مسودة · نسخة 1</button>
     <span id="priceBadge" title="السعر التقديري (ألواح + شريط + زجاج + إكسسوارات) — بيتحدّث مع كل تعديل" style="align-self:center;font-size:13px;font-weight:700;color:var(--brass);padding:4px 8px;border:1px solid var(--steel);border-radius:6px;white-space:nowrap">…</span>
   </div>
 </header>
@@ -1368,7 +1376,7 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
   const DEF_URL = "https://script.google.com/macros/s/AKfycbwuq8gCl2H2i-7fQaBbgz7KHp5FlwvgX8wVHJb1QHynAZ13xABVbrv8_ILh_kFBrGv_/exec";
   const KEY = "gw_srv";
   const PT = { projects_edit:"تعديل المشاريع", projects_delete:"مسح مشروع", blocks_add:"إضافة بلوكات",
-               library_edit:"تعديل المكتبة والأسعار", wo_issue:"إصدار أمر تشغيل", view_only:"مشاهدة فقط" };
+               library_edit:"تعديل المكتبة والأسعار", wo_issue:"إصدار أمر تشغيل", design_approve:"اعتماد التصميم", view_only:"مشاهدة فقط" };
   const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
   const cfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){} if (!c.url) c.url = DEF_URL; return c; };
   const put = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch(e){} };
