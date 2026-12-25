@@ -885,8 +885,9 @@ body.brushOn #svgHost, body.brushOn #svgHost *, body.brushOn canvas{cursor:cross
         <div class="kb">
           <div class="grid g3">
             <label class="f" id="unitWidthL">العرض (سم)<input type="number" id="unitWidth" value="200"></label>
-            <label class="f">الارتفاع (سم)<input type="number" id="uH"></label>
+            <label class="f"><span id="uHLbl">الارتفاع (سم)</span><input type="number" id="uH"></label>
             <label class="f"><span id="uDLbl">العمق (سم)</span><input type="number" id="uD"></label>
+            <label class="f" id="uTopL" style="display:none" title="لحد آخر حاجة فوق السطح (دولاب / نيش / أرفف)">لحد فوق (سم)<input type="number" id="uTop"></label>
             <label class="f" id="uDBL" style="display:none">عمق ذراع B (سم)<input type="number" id="uDB"></label>
           </div>
           <p class="note" id="uDimNote"></p>
